@@ -1,6 +1,9 @@
-렉과 답답함의 원인을 바로 잡았습니다. 이전 코드에서는 **거대한 `blur(90px)` 오로라 레이어 + 연속 `filter: blur()` 애니메이션 + 긴 대기 시간**이 겹치면서 GPU 연산 부담이 커져 프레임이 떨어지고 템포가 늘어지는 느낌이 있었습니다.
+초반 등장 모션을 훨씬 유동적이고 역동적으로 다듬고, 렉이 없도록 가벼운 HTML5 `<canvas>` 파티클 레이어로 **푸른빛 입자들이 빠르게 날아다니는 효과**를 추가했습니다.
 
-이번 버전에서는 무거운 `blur` 필터 남용과 `mix-blend-mode`를 덜어내 **60fps로 쫀득하고 경쾌하게 움직이게** 만들었고, 전체 타이밍도 답답하지 않게 속도감 있게 다듬었습니다. 글씨체는 **마블(Marvel) 스튜디오 오프닝 느낌**이 나도록 굵고 묵직한 세로 압축 디스플레이 서체(**Anton** / **Bebas Neue**)를 적용했습니다.
+### 주요 변경 사항
+
+* **훨씬 유동적인 초반 모션**: `ASGARD`가 처음 등장할 때 곡선 궤적을 그리며 유려하게 휘감기듯 진입한 뒤, 탄성 있게 자리 잡고 왼쪽으로 부드럽게 미끄러지며 옆에 `MINECRAFT CIV PROJECT`가 펼쳐집니다.
+* **빠르게 날아다니는 푸른빛 입자**: 화면 전체에 코발트 블루·시안 빛의 입자들이 속도감 있게 흐르며 꼬리 잔상을 남깁니다. `requestAnimationFrame` 기반 캔버스 렌더링으로 부드러운 프레임을 유지합니다.
 
 ```html
 <!DOCTYPE html>
@@ -53,21 +56,15 @@
       transform: translateZ(0);
     }
 
-    /* 가벼운 투명도 호흡만 사용해 렉 방지 */
-    .subtle-pulse {
+    /* 빠르게 날아다니는 푸른빛 입자 캔버스 */
+    #particleCanvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 2;
-      background: radial-gradient(circle at 85% 90%, rgba(30, 120, 255, 0.24), transparent 55%);
       pointer-events: none;
-      opacity: 0.7;
-      will-change: opacity;
-      animation: lightPulse 4.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes lightPulse {
-      0% { opacity: 0.55; }
-      100% { opacity: 1; }
+      transform: translateZ(0);
     }
 
     .stage-wrapper {
@@ -89,7 +86,7 @@
       will-change: transform;
     }
 
-    /* 마블 스타일의 묵직하고 세로로 뻗은 타이포그래피 + 경쾌한 등장 모션 */
+    /* 마블 스타일 타이포그래피 + 유동적이고 역동적인 초반 등장 */
     .asgard-text {
       font-family: 'Anton', 'Bebas Neue', sans-serif;
       font-size: clamp(3.6rem, 9.2vw, 7.8rem);
@@ -100,45 +97,46 @@
       color: #ffffff;
       white-space: nowrap;
       opacity: 0;
-      transform: scale(1.24) translate3d(0, 0, 0);
-      text-shadow: 0 0 24px rgba(59, 130, 246, 0.35);
+      transform: translate3d(70px, -24px, 0) scale(1.28) skewX(-10deg);
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
       will-change: transform, opacity;
     }
 
-    .asgard-text.marvel-enter {
-      animation: marvelImpact 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .asgard-text.fluid-marvel-enter {
+      animation: fluidMarvelFlow 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes marvelImpact {
+    @keyframes fluidMarvelFlow {
       0% {
         opacity: 0;
-        transform: scale(1.32) translate3d(0, 0, 0);
-        letter-spacing: 0.22em;
+        transform: translate3d(85px, -28px, 0) scale(1.34) skewX(-12deg);
+        letter-spacing: 0.24em;
       }
-      22% {
-        opacity: 0.85;
-        transform: scale(1.12) translate3d(-2px, 1px, 0);
+      24% {
+        opacity: 0.92;
+        transform: translate3d(-18px, 10px, 0) scale(1.12) skewX(5deg);
       }
-      34% {
-        opacity: 0.95;
-        transform: scale(1.07) translate3d(2px, -1px, 0);
-      }
-      46% {
+      40% {
         opacity: 1;
-        transform: scale(1.04) translate3d(-1.5px, 0.5px, 0);
+        transform: translate3d(10px, -5px, 0) scale(1.05) skewX(-3deg);
       }
-      58% {
-        transform: scale(1.02) translate3d(1px, -0.5px, 0);
+      56% {
+        transform: translate3d(-5px, 3px, 0) scale(1.02) skewX(2deg);
+      }
+      74% {
+        transform: translate3d(2px, -1px, 0) scale(1.01) skewX(-1deg);
       }
       100% {
         opacity: 1;
-        transform: scale(1) translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
         letter-spacing: 0.08em;
-        text-shadow: 0 0 32px rgba(96, 165, 250, 0.55);
+        text-shadow:
+          0 0 24px rgba(125, 211, 252, 0.65),
+          0 0 48px rgba(37, 99, 235, 0.45);
       }
     }
 
-    /* 옆으로 빠르게 슬라이드되어 펼쳐지는 영역 */
+    /* 옆으로 유동적으로 슬라이드되어 펼쳐지는 영역 */
     .side-reveal {
       display: flex;
       align-items: center;
@@ -160,7 +158,8 @@
       width: 2px;
       height: clamp(44px, 5.5vw, 68px);
       margin: 0 clamp(1.4rem, 2.8vw, 2.5rem);
-      background: linear-gradient(to bottom, transparent, #93c5fd, transparent);
+      background: linear-gradient(to bottom, transparent, #7dd3fc, transparent);
+      box-shadow: 0 0 14px rgba(125, 211, 252, 0.75);
       flex-shrink: 0;
       transform: scaleY(0);
       will-change: transform;
@@ -176,9 +175,9 @@
       font-size: clamp(1.6rem, 3.3vw, 2.85rem);
       font-weight: 400;
       letter-spacing: 0.14em;
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
       white-space: nowrap;
-      transform: translate3d(-28px, 0, 0);
+      transform: translate3d(-32px, 0, 0);
       will-change: transform;
       transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
     }
@@ -215,7 +214,7 @@
         width: 64px;
         height: 2px;
         margin: 1rem auto;
-        background: linear-gradient(90deg, transparent, #93c5fd, transparent);
+        background: linear-gradient(90deg, transparent, #7dd3fc, transparent);
         transform: scaleX(0);
         transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
       }
@@ -237,7 +236,7 @@
 <body>
   <div class="wallpaper-base"></div>
   <div class="wallpaper-image"></div>
-  <div class="subtle-pulse"></div>
+  <canvas id="particleCanvas"></canvas>
 
   <div class="stage-wrapper" id="stage">
     <div class="title-container" id="titleContainer">
@@ -257,19 +256,105 @@
     function playAnimation() {
       clearTimeout(slideTimer);
       titleContainer.classList.remove('slide');
-      asgardText.classList.remove('marvel-enter');
+      asgardText.classList.remove('fluid-marvel-enter');
 
       void asgardText.offsetWidth;
-      asgardText.classList.add('marvel-enter');
+      asgardText.classList.add('fluid-marvel-enter');
 
-      // 답답하지 않게 템포를 당겨서 바로 옆으로 슬라이드
       slideTimer = setTimeout(() => {
         titleContainer.classList.add('slide');
-      }, 1050);
+      }, 1150);
     }
 
     document.getElementById('stage').addEventListener('click', playAnimation);
     window.addEventListener('DOMContentLoaded', playAnimation);
+
+    // 빠르게 날아다니는 푸른빛 입자 시뮬레이션
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const palette = [
+      '56, 189, 248',  // 시안 블루
+      '96, 165, 250',  // 스카이 코발트
+      '37, 99, 235',   // 로열 블루
+      '147, 197, 253'  // 밝은 푸른빛
+    ];
+
+    const PARTICLE_COUNT = 85;
+    const particles = [];
+
+    class BlueParticle {
+      constructor(randomStart = true) {
+        this.reset(randomStart);
+      }
+
+      reset(randomStart = false) {
+        this.x = randomStart ? Math.random() * width : Math.random() * width * 1.2;
+        this.y = randomStart ? Math.random() * height : height + Math.random() * 80;
+        const speed = 4.2 + Math.random() * 7.5;
+        const angle = -Math.PI * (0.22 + Math.random() * 0.22); // 좌상단/우상단 방향으로 빠르게 흐름
+        const driftDirection = Math.random() > 0.35 ? 1 : -1;
+        this.vx = Math.cos(angle) * speed * driftDirection;
+        this.vy = Math.sin(angle) * speed;
+        this.size = 1.1 + Math.random() * 2.2;
+        this.alpha = 0.35 + Math.random() * 0.65;
+        this.color = palette[Math.floor(Math.random() * palette.length)];
+        this.trailLength = 3.2 + Math.random() * 4.5;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < -60 || this.x > width + 60 || this.y < -60 || this.y > height + 80) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        const tailX = this.x - this.vx * this.trailLength;
+        const tailY = this.y - this.vy * this.trailLength;
+
+        const grad = ctx.createLinearGradient(this.x, this.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(${this.color}, ${this.alpha})`);
+        grad.addColorStop(1, `rgba(${this.color}, 0)`);
+
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = this.size;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 0.75, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(224, 242, 254, ${Math.min(1, this.alpha + 0.2)})`;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push(new BlueParticle(true));
+    }
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
   </script>
 </body>
 </html>
