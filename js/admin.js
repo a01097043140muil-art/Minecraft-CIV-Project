@@ -26,6 +26,8 @@
   let countriesDirty = false;
   let settingsDirty = false;
   let authListenerAttached = false;
+  let bugReportsUnsubscribe = null;
+  let noticePostsUnsubscribe = null;
 
   function showMessage(message, kind) {
     feedback.textContent = message || '';
@@ -279,6 +281,257 @@
     })).filter((item) => item.name);
   }
 
+  function normalizedNickname(value) {
+    return String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16).toLocaleLowerCase('ko-KR');
+  }
+
+  function buildTitleUserRow(uid, profile) {
+    const row = document.createElement('div');
+    row.className = 'admin-user-row';
+    const info = document.createElement('div');
+    info.className = 'admin-user-info';
+    const name = document.createElement('strong');
+    name.textContent = profile.displayName || '이름 없는 사용자';
+    const details = document.createElement('small');
+    details.textContent = `UID 끝자리: ${String(uid).slice(-7)} · 현재 칭호: ${profile.title || '없음'}`;
+    info.append(name, details);
+
+    const controls = document.createElement('div');
+    controls.className = 'admin-user-controls';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `${profile.displayName || '사용자'} 칭호 선택`);
+    [
+      { value: '', label: '칭호 없음' },
+      { value: 'Level1', label: 'Level1' },
+      { value: 'Level2', label: 'Level2' },
+      { value: 'Level3', label: 'Level3' }
+    ].forEach((optionData) => {
+      const option = document.createElement('option');
+      option.value = optionData.value;
+      option.textContent = optionData.label;
+      select.appendChild(option);
+    });
+    select.value = ['Level1', 'Level2', 'Level3'].includes(profile.title) ? profile.title : '';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'btn btn-sm btn-primary';
+    save.textContent = '칭호 저장';
+    save.addEventListener('click', async () => {
+      if (!currentUser) return showMessage('먼저 관리자 로그인을 해 주세요.', 'error');
+      save.disabled = true;
+      try {
+        const api = await connectFirebase();
+        const titleRef = api.dbApi.ref(db, `userProfiles/${uid}/title`);
+        if (select.value) await api.dbApi.set(titleRef, select.value);
+        else await api.dbApi.remove(titleRef);
+        showMessage(`${profile.displayName || '사용자'}님의 칭호를 ${select.value || '없음'}으로 변경했습니다.`, 'success');
+        details.textContent = `UID 끝자리: ${String(uid).slice(-7)} · 현재 칭호: ${select.value || '없음'}`;
+      } catch (error) {
+        console.error('[ASGARD title update]', error);
+        showMessage('칭호를 저장하지 못했어요. 서버장 UID가 데이터베이스 규칙에 정확히 등록됐는지 확인해 주세요.', 'error');
+      } finally {
+        save.disabled = false;
+      }
+    });
+    controls.append(select, save);
+    row.append(info, controls);
+    return row;
+  }
+
+  $('titleSearchForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!currentUser) return showMessage('먼저 관리자 로그인을 해 주세요.', 'error');
+    const search = normalizedNickname($('titleSearchInput').value);
+    if (search.length < 2) return showMessage('닉네임을 2글자 이상 입력해 주세요.', 'error');
+    const results = $('titleSearchResults');
+    results.replaceChildren();
+    const loading = document.createElement('p');
+    loading.className = 'admin-empty';
+    loading.textContent = '사용자를 검색하고 있어요…';
+    results.appendChild(loading);
+    try {
+      const api = await connectFirebase();
+      const query = api.dbApi.query(api.dbApi.ref(db, 'userProfiles'), api.dbApi.orderByChild('normalizedName'), api.dbApi.equalTo(search));
+      const snapshot = await api.dbApi.get(query);
+      const entries = Object.entries(snapshot.val() || {});
+      results.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement('p');
+        empty.className = 'admin-empty';
+        empty.textContent = '일치하는 사용자가 없습니다. 닉네임을 다시 확인해 주세요.';
+        results.appendChild(empty);
+        return;
+      }
+      entries.forEach(([uid, profile]) => results.appendChild(buildTitleUserRow(uid, profile || {})));
+      showMessage(`${entries.length}명의 사용자를 찾았습니다.`, 'success');
+    } catch (error) {
+      console.error('[ASGARD title search]', error);
+      results.replaceChildren();
+      const empty = document.createElement('p');
+      empty.className = 'admin-empty';
+      empty.textContent = '사용자 검색 권한이 없어요. 관리자 UID와 Firebase 보안 규칙을 확인해 주세요.';
+      results.appendChild(empty);
+      showMessage('사용자를 검색하지 못했습니다.', 'error');
+    }
+  });
+
+  function renderAdminBugReports(data) {
+    const container = $('adminBugReports');
+    const entries = Object.entries(data || {}).filter(([, report]) => report && typeof report === 'object');
+    entries.sort((a, b) => Number(b[1].createdAt || 0) - Number(a[1].createdAt || 0));
+    container.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.className = 'admin-empty';
+      empty.textContent = '아직 접수된 버그 제보가 없습니다.';
+      container.appendChild(empty);
+      return;
+    }
+    entries.slice(0, 50).forEach(([reportId, report]) => {
+      const row = document.createElement('article');
+      row.className = 'admin-report-row';
+      const copy = document.createElement('div');
+      copy.className = 'admin-report-copy';
+      const title = document.createElement('strong');
+      title.textContent = `${report.category || '기타'} · ${report.nickname || 'ASGARD 사용자'}`;
+      const state = document.createElement('span');
+      const resolved = report.status === 'resolved';
+      state.className = 'admin-report-state' + (resolved ? '' : ' is-open');
+      state.textContent = resolved ? '처리 완료' : '미처리';
+      const date = document.createElement('small');
+      date.textContent = Number(report.createdAt) ? new Date(Number(report.createdAt)).toLocaleString('ko-KR') : '접수 시간 확인 불가';
+      const description = document.createElement('p');
+      description.textContent = report.description || '';
+      copy.append(title, state, date, description);
+      const controls = document.createElement('div');
+      controls.className = 'admin-user-controls';
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'btn btn-sm';
+      toggle.textContent = resolved ? '미처리로 변경' : '처리 완료';
+      toggle.addEventListener('click', async () => {
+        try {
+          const api = await connectFirebase();
+          await api.dbApi.update(api.dbApi.ref(db, `bugReports/${reportId}`), { status: resolved ? 'open' : 'resolved' });
+          showMessage('버그 제보 상태를 변경했습니다.', 'success');
+        } catch (error) {
+          console.error('[ASGARD bug status]', error);
+          showMessage('제보 상태를 변경하지 못했습니다. 관리자 권한을 확인해 주세요.', 'error');
+        }
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-sm social-danger';
+      remove.textContent = '삭제';
+      remove.addEventListener('click', async () => {
+        if (!window.confirm('이 버그 제보를 삭제할까요?')) return;
+        try {
+          const api = await connectFirebase();
+          await api.dbApi.remove(api.dbApi.ref(db, `bugReports/${reportId}`));
+          showMessage('버그 제보를 삭제했습니다.', 'success');
+        } catch (error) {
+          console.error('[ASGARD bug delete]', error);
+          showMessage('제보를 삭제하지 못했습니다. 관리자 권한을 확인해 주세요.', 'error');
+        }
+      });
+      controls.append(toggle, remove);
+      row.append(copy, controls);
+      container.appendChild(row);
+    });
+  }
+
+  async function watchAdminBugReports(user) {
+    if (bugReportsUnsubscribe) {
+      bugReportsUnsubscribe();
+      bugReportsUnsubscribe = null;
+    }
+    const container = $('adminBugReports');
+    if (!user) return;
+    try {
+      const api = await connectFirebase();
+      bugReportsUnsubscribe = api.dbApi.onValue(api.dbApi.ref(db, 'bugReports'), (snapshot) => {
+        renderAdminBugReports(snapshot.val() || {});
+      }, (error) => {
+        console.warn('[ASGARD bug report inbox]', error);
+        container.replaceChildren();
+        const note = document.createElement('p');
+        note.className = 'admin-empty';
+        note.textContent = '제보함 조회 권한이 없습니다. Firebase 규칙에 서버장 UID를 설정했는지 확인해 주세요.';
+        container.appendChild(note);
+      });
+    } catch (error) {
+      console.warn('[ASGARD bug report inbox]', error);
+    }
+  }
+
+  function renderAdminNotices(data) {
+    const container = $('adminNoticeList');
+    const entries = Object.entries(data || {}).filter(([, notice]) => notice && typeof notice === 'object');
+    entries.sort((a, b) => Number(b[1].createdAt || 0) - Number(a[1].createdAt || 0));
+    container.replaceChildren();
+    if (!entries.length) {
+      const empty = document.createElement('p');
+      empty.className = 'admin-empty';
+      empty.textContent = '아직 게시된 공지가 없습니다.';
+      container.appendChild(empty);
+      return;
+    }
+    entries.slice(0, 40).forEach(([noticeId, notice]) => {
+      const row = document.createElement('article');
+      row.className = 'admin-notice-row';
+      const copy = document.createElement('div');
+      copy.className = 'admin-notice-copy';
+      const title = document.createElement('strong');
+      title.textContent = String(notice.title || 'ASGARD 공지');
+      const date = document.createElement('small');
+      date.textContent = Number(notice.createdAt) ? new Date(Number(notice.createdAt)).toLocaleString('ko-KR') : '게시 시간 정보 없음';
+      const body = document.createElement('p');
+      body.textContent = String(notice.content || '');
+      copy.append(title, date, body);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-sm social-danger';
+      remove.textContent = '공지 삭제';
+      remove.addEventListener('click', async () => {
+        if (!window.confirm('이 공지를 삭제할까요?')) return;
+        try {
+          const api = await connectFirebase();
+          await api.dbApi.remove(api.dbApi.ref(db, `notices/${noticeId}`));
+          showMessage('공지를 삭제했습니다.', 'success');
+        } catch (error) {
+          console.error('[ASGARD notice delete]', error);
+          showMessage('공지를 삭제하지 못했습니다. 서버장 UID와 Firebase 규칙을 확인해 주세요.', 'error');
+        }
+      });
+      row.append(copy, remove);
+      container.appendChild(row);
+    });
+  }
+
+  async function watchAdminNotices(user) {
+    if (noticePostsUnsubscribe) {
+      noticePostsUnsubscribe();
+      noticePostsUnsubscribe = null;
+    }
+    const container = $('adminNoticeList');
+    if (!user) return;
+    try {
+      const api = await connectFirebase();
+      noticePostsUnsubscribe = api.dbApi.onValue(api.dbApi.ref(db, 'notices'), (snapshot) => {
+        renderAdminNotices(snapshot.val() || {});
+      }, (error) => {
+        console.warn('[ASGARD notices admin]', error);
+        container.replaceChildren();
+        const note = document.createElement('p');
+        note.className = 'admin-empty';
+        note.textContent = '공지 관리 권한이 없습니다. Firebase 규칙의 서버장 UID를 확인해 주세요.';
+        container.appendChild(note);
+      });
+    } catch (error) {
+      console.warn('[ASGARD notices admin init]', error);
+    }
+  }
+
   function showDashboard(user) {
     currentUser = user || null;
     loginView.hidden = Boolean(user);
@@ -290,6 +543,17 @@
       $('settingModpackUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'modpackUrl') ? remoteSettings.modpackUrl : DEFAULT_MODPACK;
       $('settingTrailerUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'trailerUrl') ? remoteSettings.trailerUrl : (cfg.trailerUrl || '');
       buildCountryEditor(remoteSettings.countries || []);
+      watchAdminBugReports(user);
+      watchAdminNotices(user);
+    } else {
+      if (bugReportsUnsubscribe) {
+        bugReportsUnsubscribe();
+        bugReportsUnsubscribe = null;
+      }
+      if (noticePostsUnsubscribe) {
+        noticePostsUnsubscribe();
+        noticePostsUnsubscribe = null;
+      }
     }
   }
 
@@ -361,6 +625,33 @@
     } catch (error) {
       console.error('[ASGARD settings save]', error);
       showMessage(error.message || '저장하지 못했어요. Firebase 데이터베이스 규칙을 확인해 주세요.', 'error');
+    }
+  });
+
+  $('adminNoticeForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!currentUser) return showMessage('먼저 관리자 로그인을 해 주세요.', 'error');
+    const title = String($('adminNoticeTitle').value || '').trim().slice(0, 80);
+    const content = String($('adminNoticeContent').value || '').trim().slice(0, 1500);
+    if (!title || content.length < 2) return showMessage('공지 제목과 내용을 입력해 주세요.', 'error');
+    const submit = $('adminNoticeForm').querySelector('button[type="submit"]');
+    submit.disabled = true;
+    try {
+      const api = await connectFirebase();
+      const noticeRef = api.dbApi.push(api.dbApi.ref(db, 'notices'));
+      await api.dbApi.set(noticeRef, {
+        title,
+        content,
+        author: 'ASGARD 운영진',
+        createdAt: Date.now()
+      });
+      $('adminNoticeForm').reset();
+      showMessage('공지를 게시했습니다. 모든 방문자에게 실시간으로 표시됩니다.', 'success');
+    } catch (error) {
+      console.error('[ASGARD notice publish]', error);
+      showMessage('공지를 게시하지 못했습니다. 서버장 UID와 Firebase notices 규칙을 확인해 주세요.', 'error');
+    } finally {
+      submit.disabled = false;
     }
   });
 

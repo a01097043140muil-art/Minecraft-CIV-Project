@@ -18,6 +18,31 @@ const nameEl = $('chatName');
 const textEl = $('chatText');
 const statusEl = $('chatStatus');
 const noteEl = $('chatNote');
+const roomListEl = $('chatRoomList');
+const roomTitleEl = $('activeChatRoomTitle');
+const createRoomForm = $('createChatRoomForm');
+const roomNameInput = $('chatRoomName');
+const emojiToggle = $('chatEmojiToggle');
+const emojiPicker = $('chatEmojiPicker');
+
+const pixelIcons = {
+  ':sword:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#dcecff" d="M12 0h3v3h-3zM9 3h3v3H9zM6 6h3v3H6zM3 9h3v3H3z"/><path fill="#9a7045" d="M1 11h3v3H1zM0 14h2v2H0z"/></svg>',
+  ':shield:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#8ebcff" d="M2 1h12v9l-6 5-6-5z"/><path fill="#dcecff" d="M7 3h2v8H7zM4 6h8v2H4z"/></svg>',
+  ':pickaxe:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#c9d8e8" d="M2 2h4v2h3v2H6v2H4V6H2z"/><path fill="#9b7045" d="M8 6h2v8H8zM7 13h4v2H7z"/></svg>',
+  ':shield:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#8ebcff" d="M2 1h12v9l-6 5-6-5z"/><path fill="#dcecff" d="M7 3h2v8H7zM4 6h8v2H4z"/></svg>',
+  ':pickaxe:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#c9d8e8" d="M2 2h4v2h3v2H6v2H4V6H2z"/><path fill="#9b7045" d="M8 6h2v8H8zM7 13h4v2H7z"/></svg>',
+  ':axe:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#9b7045" d="M7 4h2v11H7z"/><path fill="#cbd8e8" d="M2 1h9v2H8v5H5V5H2z"/></svg>',
+  ':brick:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#b66d55" d="M1 2h14v12H1z"/><path fill="#e2ad8e" d="M1 6h14v1H1zM7 2h1v4H7zM4 7h1v4H4zM11 7h1v4h-1z"/></svg>',
+  ':fire:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f58b37" d="M7 0h2v4h2v3h3v5h-2v3H4v-2H2V8h3V5h2z"/><path fill="#ffe58b" d="M7 7h2v3h2v3H5v-3h2z"/></svg>',
+  ':potion:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d8e5f5" d="M6 1h4v2H9v3h3v2h2v6H2V8h2V6h3V3H6z"/><path fill="#72d7f0" d="M4 9h8v3H4z"/></svg>',
+  ':castle:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#aabbd2" d="M1 2h3v3h2V2h4v3h2V2h3v13H1z"/><path fill="#526b8e" d="M6 9h4v6H6zM2 7h2v2H2zM12 7h2v2h-2z"/></svg>',
+  ':tree:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#4caa75" d="M6 0h4v2h3v3h2v4h-3v3H4V9H1V5h2V2h3z"/><path fill="#9b7045" d="M7 10h2v6H7z"/></svg>',
+  ':smile:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f3cf68" d="M3 1h10v2h2v10h-2v2H3v-2H1V3h2z"/><path fill="#433b32" d="M4 4h2v3H4zM10 4h2v3h-2zM4 9h2v2h4V9h2v3h-2v2H6v-2H4z"/></svg>',
+  ':laugh:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f3cf68" d="M3 1h10v2h2v10h-2v2H3v-2H1V3h2z"/><path fill="#433b32" d="M4 4h2v3H4zM10 4h2v3h-2zM4 9h8v3H4z"/></svg>',
+  ':diamond:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#70e4f5" d="M4 1h8l3 5-7 9-7-9z"/><path fill="#d7fbff" d="M5 3h3v3H5zM2 6h3v2H2z"/></svg>',
+  ':scroll:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d9bd83" d="M2 1h12v2H2zM1 3h2v10H1zM13 3h2v10h-2zM2 13h12v2H2z"/><path fill="#9b7540" d="M5 5h6v1H5zM5 8h6v1H5zM5 11h4v1H5z"/></svg>',
+  ':heart:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ff6b82" d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2H8v2H6v-2H4v-2H2V9H0V4h2z"/></svg>'
+};
 
 const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit' });
 
@@ -64,7 +89,12 @@ function render({ name, text, ts }) {
   when.textContent = timeFmt.format(date);
   head.append(who, when);
   const body = document.createElement('p');
-  body.textContent = clean(text, MAX_TEXT);
+  const safeText = clean(text, MAX_TEXT);
+  const tokenPattern = /(:sword:|:shield:|:pickaxe:|:axe:|:diamond:|:brick:|:fire:|:potion:|:scroll:|:castle:|:tree:|:smile:|:laugh:|:heart:)/g;
+  safeText.split(tokenPattern).forEach((part) => {
+    if (pixelIcons[part]) { const icon = document.createElement('span'); icon.className = 'pixel-chat-icon'; icon.setAttribute('aria-label', part.slice(1,-1)); icon.innerHTML = pixelIcons[part]; body.append(icon); }
+    else body.append(document.createTextNode(part));
+  });
   li.append(head, body);
   logEl.append(li);
 
@@ -75,21 +105,42 @@ function render({ name, text, ts }) {
 /* ── 전송 방식 1: Firebase Realtime Database ── */
 async function createFirebaseTransport(fb) {
   const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
-  const [app, db] = await Promise.all([
-    import(base + 'firebase-app.js'),
-    import(base + 'firebase-database.js'),
-  ]);
-  const database = db.getDatabase(app.initializeApp(fb));
-  const messages = db.ref(database, 'messages');
+  const [app, db] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')]);
+  const existing = app.getApps().find((item) => item.name === '[DEFAULT]');
+  const firebaseApp = existing || app.initializeApp(fb);
+  const database = db.getDatabase(firebaseApp);
+  let activePath = 'messages';
+  let messageUnsubscribe = null;
+  const rooms = db.ref(database, 'chatRooms');
 
-  db.onValue(db.ref(database, '.info/connected'), (snap) => {
-    snap.val() ? setStatus('on', '연결됨') : setStatus('wait', '연결 중…');
+  db.onValue(db.ref(database, '.info/connected'), (snap) => setStatus(snap.val() ? 'on' : 'wait', snap.val() ? '연결됨' : '연결 중…'));
+  function watchMessages(path, displayTitle) {
+    if (messageUnsubscribe) messageUnsubscribe();
+    activePath = path;
+    logEl.replaceChildren();
+    const empty = document.createElement('li'); empty.className = 'chat-empty'; empty.textContent = '첫 메시지를 남겨 보세요.'; logEl.append(empty);
+    messageUnsubscribe = db.onChildAdded(db.query(db.ref(database, path), db.limitToLast(KEEP)), (snap) => render(snap.val()));
+    roomTitleEl.textContent = path === 'messages' ? '자유 채팅방' : (displayTitle || '공개 채팅방');
+  }
+  watchMessages('messages');
+  db.onValue(rooms, (snap) => {
+    const data = snap.val() || {};
+    roomListEl.replaceChildren();
+    const global = document.createElement('button'); global.type='button'; global.className='chat-room-chip'; global.textContent='# 자유 채팅'; global.setAttribute('aria-pressed', String(activePath==='messages'));
+    global.addEventListener('click', () => { watchMessages('messages'); renderRoomButtons(); }); roomListEl.append(global);
+    Object.entries(data).sort((a,b)=>Number(a[1]?.meta?.createdAt||0)-Number(b[1]?.meta?.createdAt||0)).forEach(([id, room]) => {
+      if (!room || !room.meta || room.meta.visibility !== 'public') return;
+      const button=document.createElement('button'); button.type='button'; button.className='chat-room-chip'; button.textContent='# '+clean(room.meta.name,24); button.setAttribute('aria-pressed',String(activePath===`chatRooms/${id}/messages`));
+      button.addEventListener('click',()=>{watchMessages(`chatRooms/${id}/messages`, clean(room.meta.name,24)); renderRoomButtons();}); roomListEl.append(button);
+    });
   });
-  db.onChildAdded(db.query(messages, db.limitToLast(KEEP)), (snap) => render(snap.val()));
-
-  return {
-    send: ({ name, text }) => db.push(messages, { name, text, ts: db.serverTimestamp() }),
-  };
+  function renderRoomButtons() { Array.from(roomListEl.children).forEach((button) => { const selected = (button.textContent === '# 자유 채팅' && activePath === 'messages') || (button.textContent !== '# 자유 채팅' && roomTitleEl.textContent === button.textContent.slice(2)); button.setAttribute('aria-pressed', String(selected)); }); }
+  createRoomForm.addEventListener('submit', async (event) => {
+    event.preventDefault(); const name=clean(roomNameInput.value,24); if(name.length<2) return flash('방 이름은 2글자 이상 입력해 주세요.');
+    try { const ref=db.push(rooms); await db.set(db.ref(database,`chatRooms/${ref.key}/meta`),{name,visibility:'public',createdAt:db.serverTimestamp()}); roomNameInput.value=''; watchMessages(`chatRooms/${ref.key}/messages`, name); renderRoomButtons(); flash('공개 채팅방을 만들었습니다.'); }
+    catch(error) { console.error('[ASGARD chat room]',error); flash('방 생성에 실패했습니다. Firebase 규칙을 확인해 주세요.'); }
+  });
+  return { send: ({ name, text }) => db.push(db.ref(database, activePath), { name, text, ts: db.serverTimestamp() }) };
 }
 
 /* ── 전송 방식 2: 이 기기 전용 (설정 전 임시 모드) ── */
@@ -134,8 +185,14 @@ try {
   baseNote = '채팅 서버에 연결하지 못해 이 브라우저에서만 메시지가 보여요.';
 }
 note(baseNote);
+if (!firebaseReady) { createRoomForm.querySelector('button').disabled = true; createRoomForm.title = '공개 채팅방 생성은 Firebase 연결 후 사용할 수 있어요.'; }
 
 nameEl.value = clean(store('asgard:name'), MAX_NAME) || `여행자${Math.floor(100 + Math.random() * 900)}`;
+
+if (emojiToggle && emojiPicker) {
+  emojiToggle.addEventListener('click', () => { const open = emojiPicker.hidden; emojiPicker.hidden = !open; emojiToggle.setAttribute('aria-expanded', String(open)); });
+  emojiPicker.addEventListener('click', (event) => { const button = event.target.closest('[data-emoji]'); if (!button) return; const start = textEl.selectionStart ?? textEl.value.length; const end = textEl.selectionEnd ?? start; textEl.setRangeText(button.dataset.emoji, start, end, 'end'); textEl.focus(); });
+}
 
 let lastSent = 0;
 formEl.addEventListener('submit', async (e) => {

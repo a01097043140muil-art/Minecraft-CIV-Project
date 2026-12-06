@@ -19,15 +19,26 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress" role="progressbar" aria-label="페이지 읽기 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  <div class="utility-dock" aria-label="화면 편의 설정">
+    <button class="utility-btn" id="soundToggle" type="button" aria-pressed="true" title="마인크래프트풍 효과음 켜기 또는 끄기">🔊 효과음 ON</button>
+    <button class="utility-btn" id="effectsToggle" type="button" aria-pressed="false" title="시각 효과를 줄여 성능을 높입니다">✨ 절전 효과 OFF</button>
+    <button class="utility-btn utility-top" id="backToTop" type="button" aria-label="페이지 맨 위로 이동" title="맨 위로">↑ TOP</button>
+  </div>
   <div class="bg" aria-hidden="true"><canvas class="ember-canvas" id="emberCanvas"></canvas><div class="bg-dim"></div></div>
 
   <header class="nav" id="nav">
     <a class="nav-brand" href="#top" aria-label="맨 위로">ASGARD</a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#join">접속 가이드</a>
+      <a href="#notices">공지방</a>
+      <a href="#resources">JVM 자료실</a>
       <a href="#trailer">트레일러</a>
       <a href="#map">세계 지도</a>
       <a href="#plaza">외교 광장</a>
+      <a href="#community">친구·음성채팅</a>
+      <a href="#bug-report">버그 제보</a>
+      <a href="#faq">FAQ·설치 점검</a>
       <a href="#team">운영진</a>
     </nav>
     <div class="nav-actions">
@@ -47,25 +58,25 @@
 
         <a class="panel p-tl" href="#join">
           <span class="panel-in">
-            <strong class="panel-title"><span class="ico" aria-hidden="true">⚔️</span> 세계에 발 딛기</strong>
+            <strong class="panel-title"><svg class="pixel-ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c9d9ee" d="M12 0h3v3h-3zM9 3h3v3H9zM6 6h3v3H6zM3 9h3v3H3zM1 12h3v2H1zM0 14h2v2H0z"/><path fill="#8b9db8" d="M11 0h1v3h-1zM8 3h1v3H8zM5 6h1v3H5z"/><path fill="#9a7045" d="M1 10h2v2H1zM3 12h2v2H3zM0 12h2v2H0z"/></svg> 세계에 발 딛기</strong>
             <span class="panel-sub">서버 주소 및 접속 가이드</span>
           </span>
         </a>
         <a class="panel p-tr" href="#map">
           <span class="panel-in">
-            <strong class="panel-title"><span class="ico" aria-hidden="true">🗺️</span> 실시간 세계 지도</strong>
+            <strong class="panel-title"><svg class="pixel-ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#79b9ff" d="M1 2h4v2H3v8h2v2H1zM6 1h4v2H6zM11 2h4v12h-4v-2h2V4h-2z"/><path fill="#80d7a5" d="M4 5h3v3H4zM8 4h3v3H8zM6 9h4v3H6z"/><path fill="#d8e7f8" d="M2 1h2v2H2zM12 13h2v2h-2z"/></svg> 실시간 세계 지도</strong>
             <span class="panel-sub">대륙의 판도와 국가 영토 확인</span>
           </span>
         </a>
         <a class="panel p-bl" href="#plaza">
           <span class="panel-in">
-            <strong class="panel-title"><span class="ico" aria-hidden="true">📜</span> 외교 광장 및 연대기</strong>
+            <strong class="panel-title"><svg class="pixel-ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#d6b879" d="M2 1h12v2H2zM1 3h2v10H1zM13 3h2v10h-2zM2 13h12v2H2z"/><path fill="#f0dba8" d="M4 4h8v8H4z"/><path fill="#9a7540" d="M5 5h6v1H5zM5 7h5v1H5zM5 9h6v1H5z"/></svg> 외교 광장 및 연대기</strong>
             <span class="panel-sub">국가 건국, 동맹, 전쟁 선포</span>
           </span>
         </a>
         <a class="panel p-br" href="#discord">
           <span class="panel-in">
-            <strong class="panel-title"><span class="ico" aria-hidden="true">💬</span> 공식 디스코드 합류</strong>
+            <strong class="panel-title"><svg class="pixel-ico" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill="#9bcaff" d="M2 1h12v9H9l-4 4v-4H2z"/><path fill="#e7f2ff" d="M4 4h2v2H4zM7 4h2v2H7zM10 4h2v2h-2z"/><path fill="#477fbd" d="M5 10h4v2H7z"/></svg> 공식 디스코드 합류</strong>
             <span class="panel-sub">실시간 소통 및 규칙 안내</span>
           </span>
         </a>
@@ -94,7 +105,27 @@
       </div>
     </section>
 
-    <!-- 3. ASGARD 트레일러 -->
+    <!-- 3. ASGARD 공지방: 전체 방문자 읽기 / 서버장 작성 -->
+    <section class="section notice-section" id="notices">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD OFFICIAL BULLETIN</span>
+          <h2><span aria-hidden="true">📢</span> 공지방</h2>
+          <p>서버 점검, 업데이트, 이벤트와 중요한 운영 소식을 확인하세요.</p>
+        </div>
+        <div class="notice-wall-card">
+          <div class="notice-wall-top">
+            <strong>공식 서버 공지</strong>
+            <span class="notice-live" id="noticeStatus" role="status" aria-live="polite">공지 연결을 확인하고 있어요.</span>
+          </div>
+          <div class="notice-list" id="noticeList" aria-live="polite">
+            <p class="notice-empty">공지 데이터를 불러오는 중입니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ASGARD 트레일러 -->
     <section class="section trailer-section" id="trailer">
       <div class="wrap">
         <div class="sec-head">
@@ -150,7 +181,7 @@
             <span class="step-no" aria-hidden="true">2</span>
             <div>
               <h3>NeoForge 클라이언트 설치</h3>
-              <p>NeoForge installer(<span class="mcv">1.21.1</span>)를 실행해 <b>Install client</b>로 클라이언트를 설치하세요. 설치 중 jar 실행 오류가 나면 <code>jarfix.exe</code>를 한 번 실행한 뒤 다시 시도하면 해결돼요. jarfix 파일은 디스코드 공지에 있어요.</p>
+              <p>Minecraft 버전을 <span class="mcv">1.21.1</span>, NeoForge 버전을 <code>21.1.265</code>로 선택해 installer를 다운로드하세요. 설치 파일을 실행해 <b>Install client</b>로 클라이언트를 설치하면 됩니다. 설치 중 jar 실행 오류가 나면 <code>jarfix.exe</code>를 한 번 실행한 뒤 다시 시도하세요. jarfix 파일은 디스코드 공지에 있어요.</p>
               <div class="actions">
                 <a class="btn" href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge 공식 사이트</a>
               </div>
@@ -193,12 +224,85 @@
             <span class="label">DAILY SERVER MAINTENANCE</span>
             <strong>서버 정기 자동 재시작</strong>
             <p>서버는 매일 <b>오전 5:00</b>과 <b>오후 5:00</b>에 자동으로 재시작됩니다. <span>한국 시간(KST) 기준</span></p>
+            <div class="restart-countdown-line"><span>다음 정기 재시작까지</span><strong id="restartCountdown" aria-live="off">계산 중…</strong></div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- 4. 세계 지도 -->
+    <!-- 5. JVM G1GC 자료실 + Jarfix -->
+    <section class="section resource-section" id="resources">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD TECHNICAL ARCHIVE</span>
+          <h2><span aria-hidden="true">⚙️</span> JVM 최적화 자료실</h2>
+          <p>아래 JVM G1GC 인수는 <b>2026-11-22 기준</b>으로 정리된 제공 자료입니다. 각 환경에 맞는 블록을 복사해 런처의 JVM 인수에 붙여넣으세요.</p>
+        </div>
+        <div class="jvm-grid">
+          <article class="jvm-card">
+            <div class="jvm-card-head">
+              <div><span class="label">STANDARD PROFILE</span><h3>표준 G1GC</h3><p>메모리 할당 기준: 6GB</p></div>
+              <span class="jvm-mark">G1</span>
+            </div>
+            <pre class="jvm-code" id="jvmStandard">-Xms6G
+-Xmx6G
+-XX:+UseG1GC
+-XX:+ParallelRefProcEnabled
+-XX:MaxGCPauseMillis=100
+-XX:+UnlockExperimentalVMOptions
+-XX:+DisableExplicitGC
+-XX:+AlwaysPreTouch
+-XX:G1NewSizePercent=30
+-XX:G1MaxNewSizePercent=40
+-XX:G1HeapRegionSize=16M
+-XX:G1ReservePercent=15
+-XX:G1HeapWastePercent=5
+-XX:G1MixedGCCountTarget=4
+-XX:InitiatingHeapOccupancyPercent=20
+-XX:G1MixedGCLiveThresholdPercent=90
+-XX:G1RSetUpdatingPauseTimePercent=5
+-XX:SurvivorRatio=32
+-XX:+PerfDisableSharedMem
+-XX:MaxTenuringThreshold=1</pre>
+            <button class="btn btn-primary jvm-copy" type="button" data-copy-target="jvmStandard">표준 인수 복사</button>
+          </article>
+          <article class="jvm-card">
+            <div class="jvm-card-head">
+              <div><span class="label">LOW-END PROFILE</span><h3>저사양 G1GC</h3><p>안내된 대상: GTX 시리즈 · 메모리 8GB 이하</p></div>
+              <span class="jvm-mark">G1</span>
+            </div>
+            <pre class="jvm-code" id="jvmLowEnd">-Xms3G
+-Xmx5G
+-XX:+UseG1GC
+-XX:+ParallelRefProcEnabled
+-XX:MaxGCPauseMillis=100
+-XX:+UnlockExperimentalVMOptions
+-XX:+DisableExplicitGC
+-XX:G1NewSizePercent=30
+-XX:G1MaxNewSizePercent=40
+-XX:G1HeapRegionSize=8M
+-XX:G1ReservePercent=15
+-XX:G1HeapWastePercent=5
+-XX:G1MixedGCCountTarget=4
+-XX:InitiatingHeapOccupancyPercent=15
+-XX:G1MixedGCLiveThresholdPercent=90
+-XX:G1RSetUpdatingPauseTimePercent=5
+-XX:SurvivorRatio=32
+-XX:+PerfDisableSharedMem
+-XX:MaxTenuringThreshold=1</pre>
+            <button class="btn btn-primary jvm-copy" type="button" data-copy-target="jvmLowEnd">저사양 인수 복사</button>
+          </article>
+        </div>
+        <p class="resource-footnote">참고: 위 옵션은 ASGARD 사이트에 제공된 프리셋입니다. 실제 성능과 호환성은 Java 버전, 모드 구성, 운영체제 및 할당 메모리에 따라 달라질 수 있으므로 적용 전 기존 인수를 백업하세요.</p>
+        <div class="jarfix-card">
+          <div class="jarfix-icon" aria-hidden="true">JAR</div>
+          <div class="jarfix-copy"><span class="label">JAVA FILE ASSOCIATION FIX</span><h3>Jarfix 다운로드</h3><p>Windows에서 .jar 파일 연결이 잘못되어 설치 파일이 실행되지 않을 때 참고할 수 있는 Jarfix 안내 페이지입니다.</p></div>
+          <a class="btn btn-primary" href="https://jarfix.softonic.kr/" target="_blank" rel="noopener noreferrer">Jarfix 사이트 열기 ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 세계 지도 -->
     <section class="section" id="map">
       <div class="wrap">
         <div class="sec-head">
@@ -233,9 +337,10 @@
 
         <div class="chat">
           <div class="chat-bar">
-            <span class="chat-title">자유 채팅방</span>
+            <span class="chat-title" id="activeChatRoomTitle">자유 채팅방</span>
             <span class="chat-status" id="chatStatus" data-state="wait">연결 중…</span>
           </div>
+          <div class="chat-room-tools"><form id="createChatRoomForm"><input id="chatRoomName" type="text" maxlength="24" placeholder="새 공개 채팅방 이름" required><button class="btn btn-sm" type="submit">＋ 공개방 만들기</button></form><div id="chatRoomList" class="chat-room-list" aria-label="공개 채팅방 목록"></div></div>
           <ul class="chat-log" id="chatLog" aria-live="polite" aria-label="채팅 메시지">
             <li class="chat-empty">첫 메시지를 남겨 보세요.</li>
           </ul>
@@ -244,14 +349,180 @@
             <input id="chatName" class="chat-name" type="text" maxlength="16" placeholder="닉네임" required>
             <label class="sr" for="chatText">메시지</label>
             <input id="chatText" class="chat-text" type="text" maxlength="300" placeholder="메시지를 입력하세요" required>
+            <button class="btn btn-sm" id="chatEmojiToggle" type="button" aria-expanded="false" aria-label="픽셀 이모티콘 열기">▣ 이모티콘</button>
             <button class="btn btn-primary" id="chatSend" type="submit">보내기</button>
           </form>
+          <div class="pixel-emoji-picker" id="chatEmojiPicker" hidden aria-label="마인크래프트풍 이모티콘">
+            <button type="button" data-emoji=":sword:" title="검">⚔</button><button type="button" data-emoji=":shield:" title="방패">▣</button><button type="button" data-emoji=":pickaxe:" title="곡괭이">⛏</button><button type="button" data-emoji=":axe:" title="도끼">🪓</button><button type="button" data-emoji=":diamond:" title="다이아몬드">◆</button><button type="button" data-emoji=":brick:" title="벽돌">▦</button><button type="button" data-emoji=":fire:" title="불꽃">♨</button><button type="button" data-emoji=":potion:" title="물약">⚗</button><button type="button" data-emoji=":scroll:" title="두루마리">▤</button><button type="button" data-emoji=":castle:" title="성">♜</button><button type="button" data-emoji=":tree:" title="나무">♣</button><button type="button" data-emoji=":smile:" title="웃음">☺</button><button type="button" data-emoji=":laugh:" title="웃음">☻</button><button type="button" data-emoji=":heart:" title="하트">♥</button>
+          </div>
         </div>
         <p class="fine" id="chatNote"></p>
       </div>
     </section>
 
-    <!-- 6. 운영진 -->
+    <!-- 6. ASGARD 커뮤니티: 친구 시스템 + WebRTC 음성채팅 -->
+    <section class="section community-section" id="community">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD SOCIAL NETWORK</span>
+          <h2><span aria-hidden="true">🤝</span> 친구 및 음성채팅</h2>
+          <p>ASGARD 사용자와 친구를 맺고, 음성채팅 방에서 실시간으로 소통하세요.</p>
+        </div>
+
+        <div class="social-auth-card" id="socialAuthPanel">
+          <div class="social-auth-heading">
+            <span class="social-symbol" aria-hidden="true">⌘</span>
+            <div><strong>ASGARD 계정</strong><p>친구 기능과 음성채팅은 로그인 후 이용할 수 있어요.</p></div>
+          </div>
+          <div class="social-auth-form">
+            <label>닉네임 <span>(회원가입 시 입력)</span><input id="socialDisplayName" type="text" maxlength="16" autocomplete="nickname" placeholder="게임에서 사용할 닉네임"></label>
+            <label>이메일<input id="socialEmail" type="email" maxlength="120" autocomplete="username" placeholder="이메일 주소"></label>
+            <label>비밀번호<input id="socialPassword" type="password" minlength="8" autocomplete="current-password" placeholder="8자 이상"></label>
+            <div class="social-auth-actions">
+              <button class="btn" id="socialLoginBtn" type="button">로그인</button>
+              <button class="btn btn-primary" id="socialSignupBtn" type="button">회원가입</button>
+            </div>
+          </div>
+          <p class="social-security-note">이메일은 Firebase Authentication에만 저장되며, 다른 사용자에게 공개되지 않습니다. 닉네임만 친구 검색에 사용돼요.</p>
+        </div>
+
+        <div class="social-status" id="socialStatus" role="status" aria-live="polite">커뮤니티 연결 상태를 확인하고 있어요.</div>
+
+        <div class="social-member-panel" id="socialMemberPanel" hidden>
+          <div class="social-member-bar">
+            <div class="social-profile-block"><span class="label">SIGNED IN AS</span><div class="social-profile-line"><strong id="socialProfileName">ASGARD 사용자</strong><span class="profile-title-chip" id="socialProfileTitle" hidden></span></div></div>
+            <button class="btn btn-sm" id="socialLogout" type="button">로그아웃</button>
+          </div>
+          <div class="social-columns">
+            <section class="social-card friend-card">
+              <div class="social-card-heading"><div><span class="label">FRIEND NETWORK</span><h3>친구 관리</h3></div><span class="social-card-icon" aria-hidden="true">♧</span></div>
+              <form class="social-search-form" id="friendSearchForm">
+                <label class="sr" for="friendSearchInput">친구 닉네임 검색</label>
+                <input id="friendSearchInput" type="search" maxlength="16" placeholder="닉네임 정확히 입력" required>
+                <button class="btn btn-primary" type="submit">검색</button>
+              </form>
+              <div class="social-list-block"><h4>검색 결과</h4><div class="social-list" id="friendSearchResults"><p class="social-empty">닉네임으로 ASGARD 사용자를 찾아보세요.</p></div></div>
+              <div class="social-list-block"><h4>받은 친구 요청</h4><div class="social-list" id="incomingRequests"><p class="social-empty">받은 요청이 없어요.</p></div></div>
+              <div class="social-list-block"><h4>내 친구</h4><div class="social-list" id="friendList"><p class="social-empty">아직 친구가 없어요.</p></div></div>
+              <div class="social-list-block"><h4>보낸 요청</h4><div class="social-list" id="outgoingRequests"><p class="social-empty">보낸 요청이 없어요.</p></div></div>
+            </section>
+
+            <section class="social-card voice-card">
+              <div class="social-card-heading"><div><span class="label">LIVE VOICE NETWORK</span><h3>음성채팅 라운지</h3></div><span class="social-card-icon" aria-hidden="true">♫</span></div>
+              <p class="social-card-desc">방을 만들거나 열려 있는 방에 입장해 마이크로 대화하세요.</p>
+              <form class="voice-create-form" id="createVoiceRoomForm">
+                <label class="sr" for="voiceRoomName">새 음성방 이름</label>
+                <input id="voiceRoomName" type="text" maxlength="24" placeholder="예: ASGARD 작전실" required>
+                <select id="voiceRoomPrivacy" aria-label="음성방 공개 범위"><option value="public">공개 음성방</option><option value="private">비밀 음성방 (초대 코드)</option></select>
+                <button class="btn btn-primary" type="submit">＋ 방 만들기</button>
+              </form>
+              <div class="voice-status" id="voiceStatus" role="status" aria-live="polite">음성채팅 준비 중</div>
+              <div class="voice-current" id="voiceCurrentRoom" hidden></div>
+              <div class="voice-controls">
+                <button class="btn btn-sm" id="voiceMute" type="button" hidden>마이크 끄기</button>
+                <button class="btn btn-sm social-danger" id="voiceLeave" type="button" hidden>방 나가기</button>
+              </div>
+              <div class="voice-member-list" id="voiceMembers" aria-live="polite"></div>
+              <div class="social-list-block"><h4>현재 음성방</h4><div class="social-list" id="voiceRoomList"><p class="social-empty">아직 생성된 방이 없어요.</p></div></div>
+              <div class="voice-audio-list" id="remoteAudio" aria-label="원격 참여자 음성"></div>
+              <p class="social-security-note">음성채팅은 HTTPS와 마이크 권한이 필요합니다. 브라우저 간 직접 연결을 사용하며, 일부 공유기·통신망에서는 TURN 중계 서버가 추가로 필요할 수 있어요.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 버그 제보 -->
+    <section class="section bug-report-section" id="bug-report">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD SUPPORT DESK</span>
+          <h2><span aria-hidden="true">🛠️</span> 버그 제보</h2>
+          <p>사이트나 친구·음성채팅에서 발견한 문제를 알려주세요. 운영진이 확인할 수 있도록 구체적으로 적어주시면 도움이 됩니다.</p>
+        </div>
+        <div class="bug-report-card">
+          <form id="bugReportForm" class="bug-report-form">
+            <label>문제 유형
+              <select id="bugReportCategory" required>
+                <option value="사이트 화면">사이트 화면</option>
+                <option value="로그인 및 계정">로그인 및 계정</option>
+                <option value="친구 시스템">친구 시스템</option>
+                <option value="음성채팅">음성채팅</option>
+                <option value="기타">기타</option>
+              </select>
+            </label>
+            <label>문제 설명
+              <textarea id="bugReportDescription" maxlength="1200" rows="5" placeholder="어떤 화면에서 어떤 문제가 발생했는지 적어주세요. 가능하면 재현 방법도 함께 적어주세요." required></textarea>
+            </label>
+            <div class="bug-report-footer">
+              <p class="bug-report-note">버그 제보는 ASGARD 계정 로그인 후 제출할 수 있습니다. 이메일 주소는 제보 내용에 포함되지 않습니다.</p>
+              <button class="btn btn-primary" type="submit">제보 제출</button>
+            </div>
+            <p class="bug-report-status" id="bugReportStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 9. 자주 묻는 질문 및 개인 설치 체크리스트 -->
+    <section class="section faq-section" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD FIELD MANUAL</span>
+          <h2><span aria-hidden="true">📘</span> FAQ 및 설치 점검</h2>
+          <p>처음 접속할 때 자주 확인하는 내용을 모았습니다. 설치 체크리스트 진행 상태는 현재 브라우저에 저장됩니다.</p>
+        </div>
+
+        <div class="setup-check-card">
+          <div class="setup-check-head">
+            <div><span class="label">FIRST CONNECTION CHECK</span><h3>접속 준비 체크리스트</h3></div>
+            <strong id="setupCheckProgress" aria-live="polite">0 / 6 완료</strong>
+          </div>
+          <progress id="setupCheckMeter" max="6" value="0" aria-label="접속 준비 진행률"></progress>
+          <div class="setup-check-list">
+            <label><input type="checkbox" data-setup-check="java25"> <span>Java 25 설치 확인</span></label>
+            <label><input type="checkbox" data-setup-check="minecraft1211"> <span>Minecraft 1.21.1 준비</span></label>
+            <label><input type="checkbox" data-setup-check="neoforge211265"> <span>NeoForge 21.1.265 설치</span></label>
+            <label><input type="checkbox" data-setup-check="modpack"> <span>ASGARD 모드팩 설치</span></label>
+            <label><input type="checkbox" data-setup-check="jvm"> <span>PC 사양에 맞는 JVM 인수 확인</span></label>
+            <label><input type="checkbox" data-setup-check="server"> <span>멀티플레이에 서버 주소 등록</span></label>
+          </div>
+          <div class="setup-check-actions"><button class="btn btn-sm" id="resetSetupChecks" type="button">체크 초기화</button><a class="btn btn-primary btn-sm" href="#join">접속 가이드 다시 보기</a></div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Minecraft와 NeoForge는 어떤 버전으로 설치하나요?</summary>
+            <p>Minecraft는 <b>1.21.1</b>, NeoForge는 <b>21.1.265</b>로 설치하세요. NeoForge 설치 프로그램에서는 <b>Install client</b>를 선택합니다.</p>
+          </details>
+          <details class="faq-item">
+            <summary>모드 파일은 어느 폴더에 넣나요?</summary>
+            <p><kbd>Win</kbd> + <kbd>R</kbd> → <code>%appdata%</code> → <code>.minecraft</code> → <code>mods</code> 폴더에 넣습니다. 폴더가 없다면 해당 NeoForge 프로필을 한 번 실행한 뒤 다시 확인하세요.</p>
+          </details>
+          <details class="faq-item">
+            <summary>JVM 인수는 어떤 것을 사용해야 하나요?</summary>
+            <p>JVM 자료실의 표준형과 저사양형은 참고 프리셋입니다. PC의 실제 RAM 용량과 다른 프로그램 사용량을 고려해 선택하고, 기존 인수는 바꾸기 전에 백업하세요. 모든 환경에서 같은 설정이 최적이라고 보장되지는 않습니다.</p>
+            <p><a class="faq-inline-link" href="#resources">JVM G1GC 자료실로 이동 →</a></p>
+          </details>
+          <details class="faq-item">
+            <summary>서버는 언제 자동 재시작되나요?</summary>
+            <p>매일 한국 시간(KST) 기준 <b>오전 5:00</b>과 <b>오후 5:00</b>에 자동 재시작됩니다. 접속 중이라면 재시작 전에 안전한 장소에서 종료해 주세요.</p>
+          </details>
+          <details class="faq-item">
+            <summary>음성채팅에서 마이크가 작동하지 않아요.</summary>
+            <p>GitHub Pages의 HTTPS 주소로 접속했는지 확인하고, 브라우저 주소창의 사이트 권한에서 마이크 사용을 허용하세요. 학교·회사 네트워크나 일부 공유기에서는 음성 연결이 제한될 수 있습니다.</p>
+          </details>
+          <details class="faq-item">
+            <summary>접속 오류나 사이트 버그는 어디에 제보하나요?</summary>
+            <p>ASGARD 계정으로 로그인한 뒤 버그 제보 양식에 문제 화면, 발생 상황, 재현 방법을 적어 제출해 주세요. 게임 규칙과 운영 문의는 공식 디스코드 공지 및 운영 채널을 확인해 주세요.</p>
+            <p><a class="faq-inline-link" href="#bug-report">버그 제보로 이동 →</a>　<a class="faq-inline-link" href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">공식 디스코드 →</a></p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. 운영진 -->
     <section class="section" id="team">
       <div class="wrap">
         <div class="sec-head">
@@ -279,7 +550,7 @@
     <div class="wrap footer-inner">
       <img class="footer-logo" src="assets/favicon.png" width="34" height="34" alt="ASGARD 서버 로고">
       <p><strong>ASGARD</strong> Minecraft CIV Project</p>
-      <p class="fine">이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
+      <p class="fine">FINAL BUILD · 2026.12 · 이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
     </div>
   </footer>
 
@@ -320,8 +591,33 @@
           <div class="admin-actions"><button class="btn" id="addCountry" type="button">＋ 국가 추가</button><button class="btn btn-primary" id="saveCountries" type="button">국가 목록 저장</button></div>
         </section>
 
+        <section class="admin-block">
+          <div class="admin-block-title"><span>03</span><div><h3>사용자 칭호 관리</h3><p>닉네임을 검색해 Level1, Level2, Level3 칭호를 부여하거나 해제합니다.</p></div></div>
+          <form id="titleSearchForm" class="admin-search-form">
+            <label class="sr" for="titleSearchInput">칭호를 부여할 사용자 닉네임</label>
+            <input id="titleSearchInput" type="search" maxlength="16" placeholder="사용자 닉네임 정확히 입력" required>
+            <button class="btn btn-primary" type="submit">사용자 검색</button>
+          </form>
+          <div id="titleSearchResults" class="admin-user-results"><p class="admin-empty">닉네임을 검색하면 칭호를 관리할 수 있어요.</p></div>
+        </section>
+
+        <section class="admin-block">
+          <div class="admin-block-title"><span>04</span><div><h3>버그 제보함</h3><p>사용자가 제출한 제보를 확인하고 처리 상태를 변경합니다.</p></div></div>
+          <div id="adminBugReports" class="admin-bug-reports"><p class="admin-empty">제보를 불러오는 중입니다.</p></div>
+        </section>
+
+        <section class="admin-block">
+          <div class="admin-block-title"><span>05</span><div><h3>공지 작성 및 관리</h3><p>새 공지를 게시하면 모든 방문자의 공지방에 실시간으로 표시됩니다.</p></div></div>
+          <form id="adminNoticeForm" class="admin-form admin-notice-form">
+            <label>공지 제목<input id="adminNoticeTitle" type="text" maxlength="80" placeholder="예: 서버 정기 점검 안내" required></label>
+            <label>공지 내용<textarea id="adminNoticeContent" maxlength="1500" rows="5" placeholder="공지 내용을 입력하세요." required></textarea></label>
+            <button class="btn btn-primary" type="submit">공지 게시</button>
+          </form>
+          <div class="admin-notice-list" id="adminNoticeList"><p class="admin-empty">게시된 공지를 불러오는 중입니다.</p></div>
+        </section>
+
         <section class="admin-block password-block">
-          <div class="admin-block-title"><span>03</span><div><h3>관리자 비밀번호 변경</h3><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p></div></div>
+          <div class="admin-block-title"><span>06</span><div><h3>관리자 비밀번호 변경</h3><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p></div></div>
           <form id="passwordForm" class="admin-form">
             <label>현재 비밀번호<input id="currentAdminPassword" type="password" autocomplete="current-password" required></label>
             <label>새 비밀번호<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8자 이상" required></label>
@@ -336,5 +632,6 @@
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/social.js"></script>
 </body>
 </html>
