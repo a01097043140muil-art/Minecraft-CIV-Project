@@ -92,6 +92,62 @@
     }
   }
 
+  function normalizeTrailerUrl(value, allowBlank) {
+    const text = String(value || '').trim();
+    if (!text && allowBlank) return '';
+    if (!text) return '';
+    let url;
+    try { url = new URL(text); } catch (_) { throw new Error('트레일러 주소 형식을 확인해 주세요.'); }
+    if (url.protocol !== 'https:') throw new Error('트레일러는 HTTPS YouTube 주소만 사용할 수 있어요.');
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    let videoId = '';
+    if (host === 'youtu.be') videoId = url.pathname.split('/').filter(Boolean)[0] || '';
+    else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (url.pathname === '/watch') videoId = url.searchParams.get('v') || '';
+      else if (url.pathname.startsWith('/embed/')) videoId = url.pathname.split('/')[2] || '';
+      else if (url.pathname.startsWith('/shorts/')) videoId = url.pathname.split('/')[2] || '';
+    }
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+      throw new Error('유효한 YouTube 영상 주소를 입력해 주세요. (youtu.be 또는 youtube.com/watch?v=...)');
+    }
+    return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+  }
+
+  function renderTrailer(value) {
+    const frame = $('trailerFrame');
+    if (!frame) return;
+    const url = String(value || '').trim();
+    frame.replaceChildren();
+    let embedUrl = '';
+    if (url) {
+      try { embedUrl = normalizeTrailerUrl(url, true); } catch (error) { console.warn('[ASGARD trailer URL]', error); }
+    }
+    if (embedUrl) {
+      const iframe = document.createElement('iframe');
+      iframe.src = embedUrl;
+      iframe.title = 'ASGARD 공식 트레일러';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      frame.appendChild(iframe);
+      frame.classList.add('has-trailer');
+      return;
+    }
+    frame.classList.remove('has-trailer');
+    const empty = document.createElement('div');
+    empty.className = 'trailer-empty';
+    const kicker = document.createElement('span');
+    kicker.className = 'trailer-kicker';
+    kicker.textContent = 'ASGARD ORIGINAL TRAILER';
+    const title = document.createElement('strong');
+    title.textContent = 'COMING SOON';
+    const desc = document.createElement('p');
+    desc.textContent = '공식 트레일러가 공개되면 이 공간에서 바로 재생됩니다.';
+    empty.append(kicker, title, desc);
+    frame.appendChild(empty);
+  }
+
   function splitKeywords(value) {
     return String(value || '').split(/[,，|\n]/).map((item) => item.trim()).filter(Boolean).slice(0, 12);
   }
@@ -139,7 +195,9 @@
     remoteSettings = data && typeof data === 'object' ? data : {};
     const mapUrl = Object.prototype.hasOwnProperty.call(remoteSettings, 'mapUrl') ? remoteSettings.mapUrl : cfg.mapUrl;
     const modpackUrl = Object.prototype.hasOwnProperty.call(remoteSettings, 'modpackUrl') ? remoteSettings.modpackUrl : DEFAULT_MODPACK;
+    const trailerUrl = Object.prototype.hasOwnProperty.call(remoteSettings, 'trailerUrl') ? remoteSettings.trailerUrl : (cfg.trailerUrl || '');
     renderMap(mapUrl);
+    renderTrailer(trailerUrl);
     renderCountries(remoteSettings.countries || []);
     if (modpackLink && /^https:\/\//i.test(String(modpackUrl || ''))) {
       modpackLink.href = modpackUrl;
@@ -147,12 +205,13 @@
     if (currentUser && !settingsDirty) {
       $('settingMapUrl').value = mapUrl || '';
       $('settingModpackUrl').value = modpackUrl || DEFAULT_MODPACK;
+      $('settingTrailerUrl').value = trailerUrl || '';
     }
   }
 
   async function loadPublicSettings() {
     if (!firebaseConfigured()) {
-      applyPublicSettings({ mapUrl: cfg.mapUrl || '', modpackUrl: DEFAULT_MODPACK, countries: [] });
+      applyPublicSettings({ mapUrl: cfg.mapUrl || '', modpackUrl: DEFAULT_MODPACK, trailerUrl: cfg.trailerUrl || '', countries: [] });
       return;
     }
     try {
@@ -163,7 +222,7 @@
       }, (error) => console.warn('[ASGARD settings read]', error));
     } catch (error) {
       console.warn('[ASGARD settings]', error);
-      applyPublicSettings({ mapUrl: cfg.mapUrl || '', modpackUrl: DEFAULT_MODPACK, countries: [] });
+      applyPublicSettings({ mapUrl: cfg.mapUrl || '', modpackUrl: DEFAULT_MODPACK, trailerUrl: cfg.trailerUrl || '', countries: [] });
     }
   }
 
@@ -229,6 +288,7 @@
       settingsDirty = false;
       $('settingMapUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'mapUrl') ? remoteSettings.mapUrl : (cfg.mapUrl || '');
       $('settingModpackUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'modpackUrl') ? remoteSettings.modpackUrl : DEFAULT_MODPACK;
+      $('settingTrailerUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'trailerUrl') ? remoteSettings.trailerUrl : (cfg.trailerUrl || '');
       buildCountryEditor(remoteSettings.countries || []);
     }
   }
@@ -283,7 +343,7 @@
     } catch (error) { showMessage(error.message || '로그아웃에 실패했어요.', 'error'); }
   });
 
-  ['settingMapUrl', 'settingModpackUrl'].forEach((id) => {
+  ['settingMapUrl', 'settingModpackUrl', 'settingTrailerUrl'].forEach((id) => {
     $(id).addEventListener('input', () => { settingsDirty = true; });
   });
 
@@ -294,9 +354,10 @@
       const api = await connectFirebase();
       const mapUrl = safeHttpsUrl($('settingMapUrl').value, true);
       const modpackUrl = safeHttpsUrl($('settingModpackUrl').value, false);
-      await api.dbApi.update(api.dbApi.ref(db, 'publicSite'), { mapUrl, modpackUrl });
+      const trailerUrl = normalizeTrailerUrl($('settingTrailerUrl').value, true);
+      await api.dbApi.update(api.dbApi.ref(db, 'publicSite'), { mapUrl, modpackUrl, trailerUrl });
       settingsDirty = false;
-      showMessage('지도와 모드팩 주소를 저장했습니다. 접속 중인 방문자 화면에도 반영됩니다.', 'success');
+      showMessage('지도, 모드팩, 트레일러 설정을 저장했습니다. 방문자 화면에도 반영됩니다.', 'success');
     } catch (error) {
       console.error('[ASGARD settings save]', error);
       showMessage(error.message || '저장하지 못했어요. Firebase 데이터베이스 규칙을 확인해 주세요.', 'error');

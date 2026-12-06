@@ -19,17 +19,21 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="bg" aria-hidden="true"><div class="bg-dim"></div></div>
+  <div class="bg" aria-hidden="true"><canvas class="ember-canvas" id="emberCanvas"></canvas><div class="bg-dim"></div></div>
 
   <header class="nav" id="nav">
     <a class="nav-brand" href="#top" aria-label="맨 위로">ASGARD</a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#join">접속 가이드</a>
+      <a href="#trailer">트레일러</a>
       <a href="#map">세계 지도</a>
       <a href="#plaza">외교 광장</a>
       <a href="#team">운영진</a>
     </nav>
-    <a class="btn btn-primary btn-sm" href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">디스코드 참가</a>
+    <div class="nav-actions">
+      <button class="btn btn-sm admin-open" id="adminOpen" type="button">⚙ 관리자</button>
+      <a class="btn btn-primary btn-sm" href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">디스코드 참가</a>
+    </div>
   </header>
 
   <main>
@@ -90,7 +94,25 @@
       </div>
     </section>
 
-    <!-- 3. 접속 가이드 -->
+    <!-- 3. ASGARD 트레일러 -->
+    <section class="section trailer-section" id="trailer">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD CINEMATIC</span>
+          <h2>서버 트레일러</h2>
+          <p>ASGARD의 세계와 문명을 영상으로 만나보세요.</p>
+        </div>
+        <div class="trailer-frame" id="trailerFrame" aria-label="ASGARD 공식 트레일러">
+          <div class="trailer-empty">
+            <span class="trailer-kicker">ASGARD ORIGINAL TRAILER</span>
+            <strong>COMING SOON</strong>
+            <p>공식 트레일러가 공개되면 이 공간에서 바로 재생됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 접속 가이드 -->
     <section class="section" id="join">
       <div class="wrap">
         <div class="sec-head">
@@ -140,7 +162,7 @@
               <h3>모드 설치</h3>
               <p><kbd>Win</kbd> + <kbd>R</kbd>을 누르고 <code>%appdata%</code>를 입력해 실행하세요. 열린 폴더에서 <code>.minecraft</code> → <code>mods</code> 폴더에 모드 파일을 넣으면 돼요. 모드 업데이트는 디스코드 <b>모드-업데이트</b> 채널에 올라와요.</p>
               <div class="actions">
-                <a class="btn btn-primary" href="https://drive.google.com/drive/folders/1MqHJhi0W1pWsF3ScRxhEZcfSEPRC_nMD?usp=sharing" target="_blank" rel="noopener noreferrer">모드 다운로드</a>
+                <a class="btn btn-primary" id="modpackDownload" href="https://drive.google.com/drive/folders/1MqHJhi0W1pWsF3ScRxhEZcfSEPRC_nMD?usp=sharing" target="_blank" rel="noopener noreferrer">모드 다운로드</a>
               </div>
             </div>
           </li>
@@ -164,6 +186,15 @@
           <strong>알아두세요</strong>
           <p>서버 리소스팩 사용 여부는 자유예요. 다만 X-ray, Freecam, Fullbright 같은 기능은 앞으로 허용 여부가 바뀔 수 있어요.</p>
         </aside>
+
+        <aside class="restart-notice" aria-label="서버 정기 재시작 안내">
+          <div class="restart-icon" aria-hidden="true">⟳</div>
+          <div>
+            <span class="label">DAILY SERVER MAINTENANCE</span>
+            <strong>서버 정기 자동 재시작</strong>
+            <p>서버는 매일 <b>오전 5:00</b>과 <b>오후 5:00</b>에 자동으로 재시작됩니다. <span>한국 시간(KST) 기준</span></p>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -178,6 +209,15 @@
           <div class="map-empty">
             <strong>지도를 준비하고 있어요</strong>
             <p>서버 지도가 열리면 이곳에서 바로 볼 수 있어요. 소식은 디스코드에서 알려드릴게요.</p>
+          </div>
+        </div>
+        <div class="country-section">
+          <div class="country-heading">
+            <div><span class="label">ASGARD WORLD ATLAS</span><h3>현재 국가</h3></div>
+            <span class="country-count" id="countryCount">0개 국가</span>
+          </div>
+          <div class="country-grid" id="countryGrid" aria-live="polite">
+            <p class="country-empty">아직 등록된 국가가 없어요. 세계관 속 국가들이 등록되면 이곳에 표시됩니다.</p>
           </div>
         </div>
       </div>
@@ -222,6 +262,7 @@
           <div class="lead-dev">
             <span class="role">서버장</span>
             <strong class="name">KOREAN_Z</strong>
+            <span class="real-name">손동건</span>
           </div>
           <ul class="devs" aria-label="부 개발자">
             <li><span class="role">부 개발자</span><strong class="name">KOREAN_X</strong></li>
@@ -235,13 +276,65 @@
   </main>
 
   <footer class="footer">
-    <div class="wrap">
+    <div class="wrap footer-inner">
+      <img class="footer-logo" src="assets/favicon.png" width="34" height="34" alt="ASGARD 서버 로고">
       <p><strong>ASGARD</strong> Minecraft CIV Project</p>
       <p class="fine">이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
     </div>
   </footer>
 
+  <div class="admin-modal" id="adminModal" hidden>
+    <div class="admin-backdrop" data-admin-close></div>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <header class="admin-header">
+        <div><span class="label">ASGARD CONTROL ROOM</span><h2 id="adminTitle">서버 관리자</h2></div>
+        <button class="admin-close" type="button" data-admin-close aria-label="관리자 창 닫기">×</button>
+      </header>
+      <p class="admin-intro">서버장 인증 후 세계관 정보와 사이트 설정을 관리할 수 있어요.</p>
+      <div class="admin-feedback" id="adminFeedback" role="status" aria-live="polite"></div>
+
+      <div class="admin-login-view" id="adminLoginView">
+        <form id="adminLoginForm" class="admin-form">
+          <label>관리자 이메일<input id="adminEmail" type="email" autocomplete="username" placeholder="관리자 계정 이메일" required></label>
+          <label>비밀번호<input id="adminPassword" type="password" autocomplete="current-password" placeholder="관리자 비밀번호" required></label>
+          <button class="btn btn-primary" type="submit">관리자 로그인</button>
+        </form>
+        <p class="admin-security-note">관리자 계정은 Firebase Authentication에서 먼저 만들어야 합니다. 연결 방법은 압축 파일의 README에 정리되어 있어요.</p>
+      </div>
+
+      <div class="admin-dashboard" id="adminDashboard" hidden>
+        <div class="admin-session"><span id="adminSessionName">인증됨</span><button class="btn btn-sm" id="adminLogout" type="button">로그아웃</button></div>
+        <section class="admin-block">
+          <div class="admin-block-title"><span>01</span><div><h3>사이트 설정</h3><p>세계 지도와 모드팩 다운로드 주소</p></div></div>
+          <form id="siteSettingsForm" class="admin-form">
+            <label>세계 지도 주소 (HTTPS)<input id="settingMapUrl" type="url" placeholder="https://... (비워두면 지도 미표시)"></label>
+            <label>모드팩 다운로드 주소 (HTTPS)<input id="settingModpackUrl" type="url" placeholder="https://..." required></label>
+            <label>트레일러 YouTube 주소 (선택)<input id="settingTrailerUrl" type="url" placeholder="https://youtu.be/... 또는 YouTube 영상 주소"></label>
+            <button class="btn btn-primary" type="submit">사이트 설정 저장</button>
+          </form>
+        </section>
+
+        <section class="admin-block">
+          <div class="admin-block-title"><span>02</span><div><h3>국가 데이터베이스</h3><p>국가명, 성향 키워드, 국가 소개를 편집하세요.</p></div></div>
+          <div id="countryEditor" class="country-editor"></div>
+          <div class="admin-actions"><button class="btn" id="addCountry" type="button">＋ 국가 추가</button><button class="btn btn-primary" id="saveCountries" type="button">국가 목록 저장</button></div>
+        </section>
+
+        <section class="admin-block password-block">
+          <div class="admin-block-title"><span>03</span><div><h3>관리자 비밀번호 변경</h3><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p></div></div>
+          <form id="passwordForm" class="admin-form">
+            <label>현재 비밀번호<input id="currentAdminPassword" type="password" autocomplete="current-password" required></label>
+            <label>새 비밀번호<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8자 이상" required></label>
+            <label>새 비밀번호 확인<input id="confirmAdminPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+            <button class="btn" type="submit">비밀번호 변경</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </div>
+
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
 </body>
 </html>
