@@ -2,7 +2,7 @@
 const _p = "minecraft-civ-project";
 window.ASGARD_CONFIG = {
   adminUid: "pNY61KllQXa6FDfuzU7QjFuQvZ52",
-  craftyStatusUrl: "https://workers.dev",
+  craftyStatusUrl: "여기에_Visit버튼으로_복사한_workers.dev_전체주소_붙여넣기",
   mapUrl: "",
   modpackUrl: "https://google.com",
   trailerUrl: "",
