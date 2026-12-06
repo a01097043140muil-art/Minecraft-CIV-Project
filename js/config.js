@@ -2,7 +2,7 @@
 const _p = "minecraft-civ-project";
 window.ASGARD_CONFIG = {
   adminUid: "pNY61KllQXa6FDfuzU7QjFuQvZ52",
-  craftyStatusUrl: "",
+  craftyStatusUrl: "https://workers.dev",
   mapUrl: "",
   modpackUrl: "https://google.com",
   trailerUrl: "",
