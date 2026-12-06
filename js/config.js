@@ -5,7 +5,7 @@ window.ASGARD_CONFIG = {
   modpackUrl: "https://google.com",
   trailerUrl: "",
   firebase: {
-    apiKey: "AIzaSyAeUeKY4rxhIJCfHH0q2nHEAhHeOF_eTqA",
+    apiKey: "AIzaSyAeUeKY4rxhIJCFHH0q2nHEAhHeOF_eTqA",
     authDomain: _p + ".firebaseapp.com",
     databaseURL: ["https://", _p, "-default-rtdb", ".firebaseio", ".com"].join(""),
     projectId: _p,
