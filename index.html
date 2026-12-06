@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>문명 프로젝트 - 새로운 역사의 시작</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0a0e12;
+      color: #f5f6fa;
+    }
+
+    .fullscreen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .center-title {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      text-align: center;
+      background: rgba(10, 14, 18, 0.9);
+      border: 2px solid #f1c40f;
+      padding: 25px 45px;
+      border-radius: 16px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(241, 196, 15, 0.3);
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      animation: fadeIn 1.2s ease-out;
+    }
+
+    .center-title h1 {
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      color: #f1c40f;
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+
+    .center-title p {
+      color: #bdc3c7;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .civ-btn {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #1e272e 0%, #0a0e12 100%);
+      border: 1px solid rgba(241, 196, 15, 0.15);
+      color: #fff;
+      font-size: 1.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      opacity: 0;
+    }
+
+    .civ-btn span.desc {
+      font-size: 1rem;
+      font-weight: normal;
+      color: #95a5a6;
+      transition: color 0.3s ease;
+    }
+
+    .civ-btn:hover {
+      background: radial-gradient(circle at center, #2c3a47 0%, #141b22 100%);
+      border-color: #f1c40f;
+      box-shadow: inset 0 0 50px rgba(241, 196, 15, 0.25);
+      z-index: 2;
+    }
+
+    .civ-btn:hover span.desc {
+      color: #f1c40f;
+    }
+
+    .slide-top { animation: slideFromTop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.1s; }
+    .slide-right { animation: slideFromRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.25s; }
+    .slide-left { animation: slideFromLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.4s; }
+    .slide-bottom { animation: slideFromBottom 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.55s; }
+
+    @keyframes slideFromTop {
+      from { opacity: 0; transform: translateY(-100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideFromRight {
+      from { opacity: 0; transform: translateX(100%); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromLeft {
+      from { opacity: 0; transform: translateX(-100%); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideFromBottom {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -45%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-box {
+      background: #1e272e;
+      border: 2px solid #f1c40f;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 520px;
+      padding: 35px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+      animation: popUp 0.3s ease-out;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-title {
+      font-size: 1.6rem;
+      color: #f1c40f;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      padding-bottom: 12px;
+    }
+
+    .modal-content {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: #dcdde1;
+      margin-bottom: 25px;
+    }
+
+    .close-btn {
+      background: #f1c40f;
+      color: #0a0e12;
+      border: none;
+      padding: 12px 20px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 1.05rem;
+    }
+
+    .close-btn:hover { background: #f39c12; }
+
+    @media (max-width: 768px) {
+      .fullscreen-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .center-title {
+        top: 20px;
+        transform: translateX(-50%);
+        padding: 12px 20px;
+        width: 90%;
+      }
+      .center-title h1 { font-size: 1.3rem; }
+      .center-title p { font-size: 0.8rem; }
+      .civ-btn { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="center-title">
+    <h1>CIVILIZATION PROJECT</h1>
+    <p>정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳</p>
+  </div>
+
+  <div class="fullscreen-grid">
+    <button class="civ-btn slide-top" onclick="openModal('start')">
+      ⚔️ 세계에 발 딛기
+      <span class="desc">서버 주소 및 접속 가이드</span>
+    </button>
+
+    <button class="civ-btn slide-right" onclick="openModal('map')">
+      🗺️ 실시간 세계 지도
+      <span class="desc">대륙의 판도와 국가 영토 확인</span>
+    </button>
+
+    <button class="civ-btn slide-left" onclick="openModal('diplomacy')">
+      📜 외교 광장 및 연대기
+      <span class="desc">국가 건국, 동맹, 전쟁 선포</span>
+    </button>
+
+    <button class="civ-btn slide-bottom" onclick="openModal('discord')">
+      💬 공식 디스코드 합류
+      <span class="desc">실시간 소통 및 규칙 안내</span>
+    </button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h2 class="modal-title" id="modalTitle">제목</h2>
+      <div class="modal-content" id="modalContent">내용</div>
+      <button class="close-btn" onclick="closeModal()">창 닫기</button>
+    </div>
+  </div>
+
+  <script>
+    const modalData = {
+      start: {
+        title: "⚔️ 세계에 발 딛기",
+        content: `
+          <strong>서버 주소:</strong> play.your-civ-server.kr<br>
+          <strong>지원 버전:</strong> 마인크래프트 자바 에디션 1.21.1<br><br>
+          이곳에는 정해진 퀘스트가 없습니다. 야생에 홀로 정착하거나, 기존 국가의 시민이 되어 문명을 발전시켜 보세요.
+        `
+      },
+      map: {
+        title: "🗺️ 실시간 세계 지도 (Dynmap)",
+        content: `
+          현재 대륙의 영토 현황과 플레이어들의 실시간 위치를 확인할 수 있습니다.<br><br>
+          👉 <a href="#" style="color:#f1c40f;">[새 창에서 실시간 웹 지도 열기]</a>
+        `
+      },
+      diplomacy: {
+        title: "📜 외교 광장 및 연대기",
+        content: `
+          <strong>현재 주요 세력:</strong><br>
+          • 아스텔 제국 (북부 대륙 지배)<br>
+          • 자유 상인 연합 (중앙 해협 무역 거점)<br><br>
+          새로운 국가를 건국하거나 선전포고를 하려면 공식 디스코드를 통해 외교 문서를 등록하세요.
+        `
+      },
+      discord: {
+        title: "💬 공식 디스코드 및 자유 헌법",
+        content: `
+          서버의 모든 외교, 거래, 공지사항은 공식 디스코드에서 이루어집니다.<br><br>
+          <strong>기본 규칙:</strong> 핵 및 비인가 모드 사용 영구 밴 / 그 외 약탈, 전쟁, 정치는 모두 유저의 자유입니다.<br><br>
+          👉 <a href="#" style="color:#f1c40f;">[디스코드 초대 링크 바로가기]</a>
+        `
+      }
+    };
+
+    function openModal(type) {
+      document.getElementById('modalTitle').innerHTML = modalData[type].title;
+      document.getElementById('modalContent').innerHTML = modalData[type].content;
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
