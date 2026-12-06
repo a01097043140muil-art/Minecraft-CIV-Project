@@ -1,126 +1,95 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ASGARD - Minecraft CIV Project</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-    html, body {
-      width: 100vw; height: 100vh; overflow: hidden;
-      background: radial-gradient(circle at 95% 95%, #0055ff 0%, #002277 28%, #020612 60%, #000000 100%);
-      color: #f5f6fa;
-    }
-    .intro-overlay {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      z-index: 50; pointer-events: none;
-    }
-    .asgard-text {
-      font-size: 5rem; font-weight: 900; color: #ffffff; text-transform: uppercase;
-      text-shadow: 0 0 30px rgba(0, 102, 255, 0.8), 0 0 60px rgba(0, 85, 255, 0.5);
-      opacity: 0;
-      animation: asgardFluidIn 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards, asgardSlideOut 0.8s cubic-bezier(0.7, 0, 0.84, 0) forwards 1.7s;
-    }
-    @keyframes asgardFluidIn {
-      0% { opacity: 0; letter-spacing: 38px; filter: blur(18px); transform: scale(1.12); }
-      100% { opacity: 1; letter-spacing: 14px; filter: blur(0px); transform: scale(1); }
-    }
-    @keyframes asgardSlideOut {
-      0% { opacity: 1; letter-spacing: 14px; transform: translateX(0); filter: blur(0px); }
-      100% { opacity: 0; letter-spacing: 22px; transform: translateX(-35vw); filter: blur(12px); }
-    }
-    .fullscreen-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100vw; height: 100vh; }
-    .center-title {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 10; text-align: center; background: rgba(3, 8, 22, 0.82);
-      border: 1.5px solid rgba(56, 139, 253, 0.6); padding: 28px 50px; border-radius: 16px;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 102, 255, 0.35);
-      backdrop-filter: blur(12px); pointer-events: none; opacity: 0;
-      animation: mainTitleIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.2s;
-    }
-    @keyframes mainTitleIn {
-      0% { opacity: 0; transform: translate(-35%, -50%) scale(0.95); filter: blur(8px); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); filter: blur(0px); }
-    }
-    .center-title .brand-tag { font-size: 0.85rem; letter-spacing: 5px; color: #4da6ff; font-weight: bold; margin-bottom: 6px; display: block; }
-    .center-title h1 { font-size: 2.2rem; letter-spacing: 2px; color: #ffffff; text-shadow: 0 0 15px rgba(77, 166, 255, 0.6); margin-bottom: 8px; white-space: nowrap; }
-    .center-title p { color: #a4b0be; font-size: 0.95rem; white-space: nowrap; }
-    .civ-btn {
-      width: 100%; height: 100%; background: rgba(5, 12, 28, 0.45);
-      border: 1px solid rgba(77, 166, 255, 0.18); color: #fff; font-size: 1.8rem; font-weight: bold;
-      cursor: pointer; transition: all 0.35s ease; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 12px; opacity: 0; backdrop-filter: blur(4px);
-    }
-    .civ-btn span.desc { font-size: 1rem; font-weight: normal; color: #8fa3bf; transition: color 0.3s ease; }
-    .civ-btn:hover { background: rgba(0, 85, 255, 0.22); border-color: #4da6ff; box-shadow: inset 0 0 60px rgba(0, 102, 255, 0.35); z-index: 2; }
-    .civ-btn:hover span.desc { color: #70b8ff; }
-    .slide-top { animation: slideFromTop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.25s; }
-    .slide-right { animation: slideFromRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.35s; }
-    .slide-left { animation: slideFromLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.45s; }
-    .slide-bottom { animation: slideFromBottom 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards 2.55s; }
-    @keyframes slideFromTop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes slideFromRight { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes slideFromBottom { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 4, 15, 0.82);
-      display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(8px);
-    }
-    .modal-box {
-      background: linear-gradient(145deg, #0a1428 0%, #040812 100%); border: 1.5px solid #4da6ff;
-      border-radius: 16px; width: 90%; max-width: 520px; padding: 35px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 102, 255, 0.3); animation: popUp 0.3s ease-out;
-    }
-    @keyframes popUp { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
-    .modal-title { font-size: 1.6rem; color: #4da6ff; margin-bottom: 15px; border-bottom: 1px solid rgba(77, 166, 255, 0.25); padding-bottom: 12px; }
-    .modal-content { font-size: 1.05rem; line-height: 1.7; color: #dcdde1; margin-bottom: 25px; }
-    .close-btn { background: #0055ff; color: #ffffff; border: none; padding: 12px 20px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; font-size: 1.05rem; }
-    .close-btn:hover { background: #1a66ff; }
-    @media (max-width: 768px) {
-      .asgard-text { font-size: 2.8rem; }
-      .fullscreen-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
-      .center-title { top: 20px; transform: translateX(-50%); padding: 12px 20px; width: 90%; }
-      @keyframes mainTitleIn { 0% { opacity: 0; transform: translate(-35%, 0); } 100% { opacity: 1; transform: translate(-50%, 0); } }
-      .center-title h1 { font-size: 1.3rem; }
-      .center-title p { font-size: 0.8rem; }
-      .civ-btn { font-size: 1.3rem; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASGARD | Minecraft CIV Project</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Malgun Gothic',sans-serif}
+html,body{width:100vw;height:100vh;overflow:hidden;background:radial-gradient(circle at 90% 90%,#0055ff 0%,#002277 30%,#020612 65%,#000 100%);color:#f5f6fa;position:relative}
+.ambient-glow{position:fixed;width:65vw;height:65vw;right:-15vw;bottom:-15vw;background:radial-gradient(circle,rgba(0,119,255,.38) 0%,rgba(0,40,150,.05) 60%,transparent 75%);filter:blur(50px);z-index:0;pointer-events:none;animation:pulseGlow 7s ease-in-out infinite alternate}
+@keyframes pulseGlow{0%{transform:scale(.95);opacity:.7}100%{transform:scale(1.1) translate(-3%,-3%);opacity:1}}
+#particleCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.hero-title-wrapper{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 48px;border-radius:20px;animation:badgeBgIn 1s cubic-bezier(.22,1,.36,1) forwards 3.8s}
+@keyframes badgeBgIn{0%{background:rgba(3,8,22,0);border:1px solid rgba(77,166,255,0);backdrop-filter:blur(0)}100%{background:rgba(3,9,24,.88);border:1px solid rgba(77,166,255,.55);box-shadow:0 15px 50px rgba(0,0,0,.9),0 0 35px rgba(0,102,255,.35);backdrop-filter:blur(14px)}}
+.title-row{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.asgard-brand{font-weight:900;color:#fff;text-transform:uppercase;text-shadow:0 0 28px rgba(0,136,255,.95),0 0 55px rgba(0,85,255,.65);font-size:4.2rem;letter-spacing:14px;opacity:0;transform:translateX(180px);animation:asgardAppear 1.2s cubic-bezier(.16,1,.3,1) forwards,asgardShiftLeft 1s cubic-bezier(.22,1,.36,1) forwards 1.4s}
+@keyframes asgardAppear{0%{opacity:0;letter-spacing:34px;filter:blur(16px);transform:translateX(180px) scale(1.12)}100%{opacity:1;letter-spacing:14px;filter:blur(0);transform:translateX(180px) scale(1)}}
+@keyframes asgardShiftLeft{0%{font-size:4.2rem;letter-spacing:14px;transform:translateX(180px)}100%{font-size:2.3rem;letter-spacing:6px;transform:translateX(0)}}
+.project-reveal{display:flex;align-items:center;opacity:0;transform:translateX(-25px);filter:blur(10px);animation:projectExpand 1s cubic-bezier(.22,1,.36,1) forwards 1.65s}
+@keyframes projectExpand{0%{opacity:0;transform:translateX(-25px);filter:blur(10px)}100%{opacity:1;transform:translateX(0);filter:blur(0)}}
+.divider-line{width:2px;height:32px;background:linear-gradient(to bottom,transparent,#4da6ff,transparent);margin:0 22px;box-shadow:0 0 12px #4da6ff}
+.project-text{font-size:2.1rem;font-weight:700;letter-spacing:1.5px;color:#9cf;text-shadow:0 0 22px rgba(77,166,255,.55)}
+.subtitle-text{color:#b8cae4;font-size:.98rem;letter-spacing:1.2px;margin-top:14px;opacity:0;transform:translateY(10px);animation:subtitleFadeIn .9s ease-out forwards 2.3s}
+@keyframes subtitleFadeIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+.fullscreen-grid{position:relative;z-index:5;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;width:100vw;height:100vh}
+.civ-btn{width:100%;height:100%;background:rgba(4,10,24,.38);border:1px solid rgba(77,166,255,.14);color:#fff;font-size:1.8rem;font-weight:700;cursor:pointer;transition:all .4s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;backdrop-filter:blur(3px);position:relative;overflow:hidden}
+.civ-btn::before{content:"";position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(77,166,255,.18),transparent);transform:skewX(-25deg);transition:left .65s ease}
+.civ-btn:hover::before{left:150%}
+.civ-btn span.desc{font-size:1rem;font-weight:400;color:#8fa3bf;transition:all .3s ease}
+.civ-btn:hover{background:rgba(0,85,255,.22);border-color:rgba(77,166,255,.75);box-shadow:inset 0 0 70px rgba(0,110,255,.35);z-index:6}
+.civ-btn:hover span.desc{color:#80c1ff;transform:translateY(2px)}
+.slide-top{animation:slideFromTop .9s cubic-bezier(.22,1,.36,1) forwards 3.9s}
+.slide-right{animation:slideFromRight .9s cubic-bezier(.22,1,.36,1) forwards 4s}
+.slide-left{animation:slideFromLeft .9s cubic-bezier(.22,1,.36,1) forwards 4.1s}
+.slide-bottom{animation:slideFromBottom .9s cubic-bezier(.22,1,.36,1) forwards 4.2s}
+@keyframes slideFromTop{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideFromBottom{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+.modal-overlay{position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,4,15,.82);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(10px)}
+.modal-box{background:linear-gradient(145deg,#0b162c 0%,#040812 100%);border:1.5px solid #4da6ff;border-radius:18px;width:90%;max-width:520px;padding:36px;box-shadow:0 25px 70px rgba(0,0,0,.95),0 0 35px rgba(0,102,255,.35);animation:popUp .35s cubic-bezier(.16,1,.3,1)}
+@keyframes popUp{from{opacity:0;transform:scale(.9) translateY(15px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-title{font-size:1.6rem;color:#4da6ff;margin-bottom:16px;border-bottom:1px solid rgba(77,166,255,.25);padding-bottom:12px}
+.modal-content{font-size:1.05rem;line-height:1.75;color:#dcdde1;margin-bottom:26px}
+.close-btn{background:linear-gradient(90deg,#04c 0%,#06f 100%);color:#fff;border:none;padding:13px 20px;font-weight:700;border-radius:10px;cursor:pointer;width:100%;font-size:1.05rem;transition:all .2s}
+.close-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,102,255,.45)}
+@media(max-width:850px){
+.hero-title-wrapper{top:22px;transform:translateX(-50%);padding:14px 22px;width:92%}
+.title-row{flex-direction:column;gap:4px}
+@keyframes asgardAppear{0%{opacity:0;letter-spacing:18px;filter:blur(12px);transform:translateX(0) scale(1.1)}100%{opacity:1;letter-spacing:8px;filter:blur(0);transform:translateX(0) scale(1)}}
+@keyframes asgardShiftLeft{0%{font-size:2.5rem;letter-spacing:8px;transform:translateX(0)}100%{font-size:1.4rem;letter-spacing:5px;transform:translateX(0)}}
+.divider-line{display:none}.project-text{font-size:1.25rem}.subtitle-text{font-size:.78rem;margin-top:8px}
+.fullscreen-grid{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}.civ-btn{font-size:1.3rem}
+}
+</style>
 </head>
 <body>
-  <div class="intro-overlay"><div class="asgard-text">ASGARD</div></div>
-  <div class="center-title">
-    <span class="brand-tag">ASGARD SERVER</span>
-    <h1>Minecraft CIV Project</h1>
-    <p>정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳</p>
-  </div>
-  <div class="fullscreen-grid">
-    <button class="civ-btn slide-top" onclick="openModal('start')">⚔️ 세계에 발 딛기<span class="desc">서버 주소 및 접속 가이드</span></button>
-    <button class="civ-btn slide-right" onclick="openModal('map')">🗺️ 실시간 세계 지도<span class="desc">대륙의 판도와 국가 영토 확인</span></button>
-    <button class="civ-btn slide-left" onclick="openModal('diplomacy')">📜 외교 광장 및 연대기<span class="desc">국가 건국, 동맹, 전쟁 선포</span></button>
-    <button class="civ-btn slide-bottom" onclick="openModal('discord')">💬 공식 디스코드 합류<span class="desc">실시간 소통 및 규칙 안내</span></button>
-  </div>
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <h2 class="modal-title" id="modalTitle">제목</h2>
-      <div class="modal-content" id="modalContent">내용</div>
-      <button class="close-btn" onclick="closeModal()">창 닫기</button>
+<div class="ambient-glow"></div>
+<canvas id="particleCanvas"></canvas>
+<div class="hero-title-wrapper">
+  <div class="title-row">
+    <span class="asgard-brand">ASGARD</span>
+    <div class="project-reveal">
+      <div class="divider-line"></div>
+      <span class="project-text">Minecraft CIV Project</span>
     </div>
   </div>
-  <script>
-    const modalData = {
-      start: { title: "⚔️ 세계에 발 딛기", content: "<strong>서버 주소:</strong> play.asgard-civ.kr<br><strong>지원 버전:</strong> 마인크래프트 자바 에디션 1.21.1<br><br>이곳에는 정해진 퀘스트가 없습니다. 야생에 홀로 정착하거나, 기존 국가의 시민이 되어 문명을 발전시켜 보세요." },
-      map: { title: "🗺️ 실시간 세계 지도 (Dynmap)", content: "현재 대륙의 영토 현황과 플레이어들의 실시간 위치를 확인할 수 있습니다.<br><br>👉 <a href='#' style='color:#4da6ff;'>[새 창에서 실시간 웹 지도 열기]</a>" },
-      diplomacy: { title: "📜 외교 광장 및 연대기", content: "<strong>현재 주요 세력:</strong><br>• 아스가르드 연방 (북부 대륙 거점)<br>• 자유 상인 연합 (중앙 해협 무역 거점)<br><br>새로운 국가를 건국하거나 선전포고를 하려면 공식 디스코드를 통해 외교 문서를 등록하세요." },
-      discord: { title: "💬 공식 디스코드 및 자유 헌법", content: "서버의 모든 외교, 거래, 공지사항은 공식 디스코드에서 이루어집니다.<br><br><strong>기본 규칙:</strong> 핵 및 비인가 모드 사용 영구 밴 / 그 외 약탈, 전쟁, 정치는 모두 유저의 자유입니다.<br><br>👉 <a href='#' style='color:#4da6ff;'>[디스코드 초대 링크 바로가기]</a>" }
-    };
-    function openModal(type) {
-      document.getElementById('modalTitle').innerHTML = modalData[type].title;
-      document.getElementById('modalContent').innerHTML = modalData[type].content;
-      document.getElementById('modalOverlay').style.display = 'flex';
-    }
-    function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
-  </script>
-</body>
-</html>
+  <p class="subtitle-text">정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳</p>
+</div>
+<div class="fullscreen-grid">
+  <button class="civ-btn slide-top" onclick="openModal('start')">⚔️ 세계에 발 딛기<span class="desc">서버 주소 및 접속 가이드</span></button>
+  <button class="civ-btn slide-right" onclick="openModal('map')">🗺️ 실시간 세계 지도<span class="desc">대륙의 판도와 국가 영토 확인</span></button>
+  <button class="civ-btn slide-left" onclick="openModal('diplomacy')">📜 외교 광장 및 연대기<span class="desc">국가 건국, 동맹, 전쟁 선포</span></button>
+  <button class="civ-btn slide-bottom" onclick="openModal('discord')">💬 공식 디스코드 합류<span class="desc">실시간 소통 및 규칙 안내</span></button>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h2 class="modal-title" id="modalTitle">제목</h2>
+    <div class="modal-content" id="modalContent">내용</div>
+    <button class="close-btn" onclick="closeModal()">창 닫기</button>
+  </div>
+</div>
+<script>
+const modalData={
+  start:{title:"⚔️ 세계에 발 딛기",content:"<strong>서버 주소:</strong> play.asgard-civ.kr<br><strong>지원 버전:</strong> 마인크래프트 자바 에디션 1.21.1<br><br>이곳에는 정해진 퀘스트가 없습니다. 야생에 홀로 정착하거나, 기존 국가의 시민이 되어 문명을 발전시켜 보세요."},
+  map:{title:"🗺️ 실시간 세계 지도 (Dynmap)",content:"현재 대륙의 영토 현황과 플레이어들의 실시간 위치를 확인할 수 있습니다.<br><br>👉 <a href='#' style='color:#4da6ff;'>[새 창에서 실시간 웹 지도 열기]</a>"},
+  diplomacy:{title:"📜 외교 광장 및 연대기",content:"<strong>현재 주요 세력:</strong><br>• 아스가르드 연방 (북부 대륙 거점)<br>• 자유 상인 연합 (중앙 해협 무역 거점)<br><br>새로운 국가를 건국하거나 선전포고를 하려면 공식 디스코드를 통해 외교 문서를 등록하세요."},
+  discord:{title:"💬 공식 디스코드 및 자유 헌법",content:"서버의 모든 외교, 거래, 공지사항은 공식 디스코드에서 이루어집니다.<br><br><strong>기본 규칙:</strong> 핵 및 비인가 모드 사용 영구 밴 / 그 외 약탈, 전쟁, 정치는 모두 유저의 자유입니다.<br><br>👉 <a href='#' style='color:#4da6ff;'>[디스코드 초대 링크 바로가기]</a>"}
+};
+function openModal(t){document.getElementById('modalTitle').innerHTML=modalData[t].title;document.getElementById('modalContent').innerHTML=modalData[t].content;document.getElementById('modalOverlay').style.display='flex'}
+function closeModal(){document.getElementById('modalOverlay').style.display='none'}
+const canvas=document.getElementById('particleCanvas'),ctx=canvas.getContext('2d');let particles=[];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+for(let i=0;i<45;i++)particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2+.6,vx:(Math.random()-.5)*.4,vy:-Math.random()*.5-.15,alpha:Math.random()*.6+.2});
