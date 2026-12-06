@@ -49,6 +49,7 @@
       pointer-events: none;
     }
 
+    /* ================= 중앙 유동 타이틀 컨테이너 ================= */
     .hero-title-wrapper {
       position: fixed;
       top: 50%;
@@ -62,7 +63,7 @@
       justify-content: center;
       padding: 28px 48px;
       border-radius: 20px;
-      animation: badgeBgIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards 3.8s;
+      animation: badgeBgIn 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards 3.8s;
     }
 
     @keyframes badgeBgIn {
@@ -73,7 +74,7 @@
         backdrop-filter: blur(0px);
       }
       100% {
-        background: rgba(3, 9, 24, 0.85);
+        background: rgba(3, 9, 24, 0.88);
         border: 1px solid rgba(77, 166, 255, 0.55);
         box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9), 0 0 35px rgba(0, 102, 255, 0.35);
         backdrop-filter: blur(14px);
@@ -87,63 +88,66 @@
       white-space: nowrap;
     }
 
+    /* 1. ASGARD 글자 (처음 중앙에 크게 뜬 후 왼쪽으로 부드럽게 슬라이드) */
     .asgard-brand {
       font-weight: 900;
       color: #ffffff;
       text-transform: uppercase;
       text-shadow: 0 0 28px rgba(0, 136, 255, 0.95), 0 0 55px rgba(0, 85, 255, 0.65);
-      font-size: 4.4rem;
+      font-size: 4.2rem;
       letter-spacing: 14px;
       opacity: 0;
+      transform: translateX(180px);
       animation:
-        asgardAppear 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards,
-        asgardShiftLeft 1.0s cubic-bezier(0.65, 0, 0.35, 1) forwards 1.4s;
+        asgardAppear 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+        asgardShiftLeft 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.4s;
     }
 
     @keyframes asgardAppear {
       0% {
         opacity: 0;
-        letter-spacing: 38px;
-        filter: blur(18px);
-        transform: scale(1.15);
+        letter-spacing: 34px;
+        filter: blur(16px);
+        transform: translateX(180px) scale(1.12);
       }
       100% {
         opacity: 1;
         letter-spacing: 14px;
         filter: blur(0px);
-        transform: scale(1);
+        transform: translateX(180px) scale(1);
       }
     }
 
     @keyframes asgardShiftLeft {
       0% {
-        font-size: 4.4rem;
+        font-size: 4.2rem;
         letter-spacing: 14px;
+        transform: translateX(180px);
       }
       100% {
         font-size: 2.3rem;
         letter-spacing: 6px;
+        transform: translateX(0px);
       }
     }
 
+    /* 2. 오른쪽으로 자연스럽게 나타나는 Minecraft CIV Project */
     .project-reveal {
       display: flex;
       align-items: center;
-      overflow: hidden;
-      max-width: 0;
       opacity: 0;
-      animation: projectExpand 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.55s;
+      transform: translateX(-25px);
+      filter: blur(10px);
+      animation: projectExpand 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards 1.65s;
     }
 
     @keyframes projectExpand {
       0% {
-        max-width: 0;
         opacity: 0;
-        transform: translateX(-15px);
-        filter: blur(8px);
+        transform: translateX(-25px);
+        filter: blur(10px);
       }
       100% {
-        max-width: 650px;
         opacity: 1;
         transform: translateX(0);
         filter: blur(0px);
@@ -162,38 +166,32 @@
       font-size: 2.1rem;
       font-weight: 700;
       letter-spacing: 1.5px;
-      background: linear-gradient(90deg, #ffffff 0%, #80c1ff 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 20px rgba(77, 166, 255, 0.35);
+      color: #99ccff;
+      text-shadow: 0 0 22px rgba(77, 166, 255, 0.55);
     }
 
     .subtitle-text {
       color: #b8cae4;
       font-size: 0.98rem;
       letter-spacing: 1.2px;
-      margin-top: 0;
-      max-height: 0;
+      margin-top: 14px;
       opacity: 0;
-      overflow: hidden;
-      animation: subtitleFadeIn 0.9s ease-out forwards 2.35s;
+      transform: translateY(10px);
+      animation: subtitleFadeIn 0.9s ease-out forwards 2.3s;
     }
 
     @keyframes subtitleFadeIn {
       0% {
-        max-height: 0;
-        margin-top: 0;
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px);
       }
       100% {
-        max-height: 40px;
-        margin-top: 14px;
         opacity: 1;
         transform: translateY(0);
       }
     }
 
+    /* ================= 전체 화면 4분할 사방 슬라이드 버튼 ================= */
     .fullscreen-grid {
       position: relative;
       z-index: 5;
@@ -249,7 +247,7 @@
     }
 
     .civ-btn:hover {
-      background: rgba(0, 85, 255, 0.2);
+      background: rgba(0, 85, 255, 0.22);
       border-color: rgba(77, 166, 255, 0.75);
       box-shadow: inset 0 0 70px rgba(0, 110, 255, 0.35);
       z-index: 6;
@@ -260,6 +258,7 @@
       transform: translateY(2px);
     }
 
+    /* 전체 타이틀이 1.5초간 머문 뒤(3.9초 시점) 사방에서 버튼 등장 */
     .slide-top { animation: slideFromTop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 3.9s; }
     .slide-right { animation: slideFromRight 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 4.0s; }
     .slide-left { animation: slideFromLeft 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards 4.1s; }
@@ -270,6 +269,7 @@
     @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
     @keyframes slideFromBottom { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
 
+    /* ================= 팝업(모달) 창 ================= */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -339,31 +339,17 @@
       }
       .title-row { flex-direction: column; gap: 4px; }
       @keyframes asgardAppear {
-        0% { opacity: 0; letter-spacing: 18px; filter: blur(12px); }
-        100% { opacity: 1; letter-spacing: 8px; filter: blur(0px); }
+        0% { opacity: 0; letter-spacing: 18px; filter: blur(12px); transform: translateX(0) scale(1.1); }
+        100% { opacity: 1; letter-spacing: 8px; filter: blur(0px); transform: translateX(0) scale(1); }
       }
       @keyframes asgardShiftLeft {
-        0% { font-size: 2.5rem; letter-spacing: 8px; }
-        100% { font-size: 1.4rem; letter-spacing: 5px; }
+        0% { font-size: 2.5rem; letter-spacing: 8px; transform: translateX(0); }
+        100% { font-size: 1.4rem; letter-spacing: 5px; transform: translateX(0); }
       }
       .divider-line { display: none; }
       .project-text { font-size: 1.25rem; }
-      .subtitle-text { font-size: 0.78rem; }
+      .subtitle-text { font-size: 0.78rem; margin-top: 8px; }
       .fullscreen-grid {
         grid-template-columns: 1fr;
         grid-template-rows: repeat(4, 1fr);
       }
-      .civ-btn { font-size: 1.3rem; }
-    }
-  </style>
-</head>
-<body>
-
-  <div class="ambient-glow"></div>
-  <canvas id="particleCanvas"></canvas>
-
-  <div class="hero-title-wrapper">
-    <div class="title-row">
-      <span class="asgard-brand">ASGARD</span>
-      <div class="project-reveal">
-        <div class="divider-line"></div>
