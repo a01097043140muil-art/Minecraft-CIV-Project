@@ -1,9 +1,6 @@
-초반 등장 모션을 훨씬 유동적이고 역동적으로 다듬고, 렉이 없도록 가벼운 HTML5 `<canvas>` 파티클 레이어로 **푸른빛 입자들이 빠르게 날아다니는 효과**를 추가했습니다.
+붙여넣으신 코드에서 **CSS 여백 초기화 부분에 `- {`로 들어간 오타를 `* {`로 수정**하고, 전체 태그와 스크립트가 오류 없이 깔끔하게 동작하도록 정리했습니다.
 
-### 주요 변경 사항
-
-* **훨씬 유동적인 초반 모션**: `ASGARD`가 처음 등장할 때 곡선 궤적을 그리며 유려하게 휘감기듯 진입한 뒤, 탄성 있게 자리 잡고 왼쪽으로 부드럽게 미끄러지며 옆에 `MINECRAFT CIV PROJECT`가 펼쳐집니다.
-* **빠르게 날아다니는 푸른빛 입자**: 화면 전체에 코발트 블루·시안 빛의 입자들이 속도감 있게 흐르며 꼬리 잔상을 남깁니다. `requestAnimationFrame` 기반 캔버스 렌더링으로 부드러운 프레임을 유지합니다.
+아래 코드 블록의 복사 버튼만 눌러서 `index.html`에 처음부터 끝까지 붙여넣으시면 됩니다.
 
 ```html
 <!DOCTYPE html>
@@ -276,10 +273,10 @@
     let height = (canvas.height = window.innerHeight);
 
     const palette = [
-      '56, 189, 248',  // 시안 블루
-      '96, 165, 250',  // 스카이 코발트
-      '37, 99, 235',   // 로열 블루
-      '147, 197, 253'  // 밝은 푸른빛
+      '56, 189, 248',
+      '96, 165, 250',
+      '37, 99, 235',
+      '147, 197, 253'
     ];
 
     const PARTICLE_COUNT = 85;
@@ -294,7 +291,7 @@
         this.x = randomStart ? Math.random() * width : Math.random() * width * 1.2;
         this.y = randomStart ? Math.random() * height : height + Math.random() * 80;
         const speed = 4.2 + Math.random() * 7.5;
-        const angle = -Math.PI * (0.22 + Math.random() * 0.22); // 좌상단/우상단 방향으로 빠르게 흐름
+        const angle = -Math.PI * (0.22 + Math.random() * 0.22);
         const driftDirection = Math.random() > 0.35 ? 1 : -1;
         this.vx = Math.cos(angle) * speed * driftDirection;
         this.vy = Math.sin(angle) * speed;
