@@ -21,7 +21,6 @@
       position: relative;
     }
 
-    /* 배경 유동적 오로라 빛 번짐 효과 */
     .ambient-glow {
       position: fixed;
       width: 65vw;
@@ -40,7 +39,6 @@
       100% { transform: scale(1.1) translate(-3%, -3%); opacity: 1; }
     }
 
-    /* 배경 파티클 캔버스 */
     #particleCanvas {
       position: fixed;
       top: 0;
@@ -51,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* ================= 중앙 유동 타이틀 컨테이너 ================= */
     .hero-title-wrapper {
       position: fixed;
       top: 50%;
@@ -83,7 +80,6 @@
       }
     }
 
-    /* ASGARD + Minecraft CIV Project 가로 정렬 행 */
     .title-row {
       display: flex;
       align-items: center;
@@ -91,7 +87,6 @@
       white-space: nowrap;
     }
 
-    /* 1. ASGARD 글자 (등장 후 왼쪽으로 슬라이드하며 자리 잡음) */
     .asgard-brand {
       font-weight: 900;
       color: #ffffff;
@@ -131,7 +126,6 @@
       }
     }
 
-    /* 2. 오른쪽으로 펼쳐지는 Minecraft CIV Project 영역 */
     .project-reveal {
       display: flex;
       align-items: center;
@@ -174,7 +168,6 @@
       text-shadow: 0 0 20px rgba(77, 166, 255, 0.35);
     }
 
-    /* 하단 서브 슬로건 */
     .subtitle-text {
       color: #b8cae4;
       font-size: 0.98rem;
@@ -201,7 +194,6 @@
       }
     }
 
-    /* ================= 전체 화면 4분할 사방 슬라이드 버튼 ================= */
     .fullscreen-grid {
       position: relative;
       z-index: 5;
@@ -278,7 +270,6 @@
     @keyframes slideFromLeft { from { opacity: 0; transform: translateX(-100%); } to { opacity: 1; transform: translateX(0); } }
     @keyframes slideFromBottom { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ================= 팝업(모달) 창 ================= */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100vw; height: 100vh;
@@ -339,7 +330,6 @@
       box-shadow: 0 8px 20px rgba(0, 102, 255, 0.45);
     }
 
-    /* 모바일 및 작은 화면 대응 */
     @media (max-width: 850px) {
       .hero-title-wrapper {
         top: 22px;
@@ -361,3 +351,19 @@
       .subtitle-text { font-size: 0.78rem; }
       .fullscreen-grid {
         grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .civ-btn { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <div class="hero-title-wrapper">
+    <div class="title-row">
+      <span class="asgard-brand">ASGARD</span>
+      <div class="project-reveal">
+        <div class="divider-line"></div>
