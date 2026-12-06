@@ -1,1 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ASGARD | Minecraft CIV Project</title>
+  <meta name="description" content="ASGARD 서버의 Minecraft CIV Project. 국가를 세우고, 외교하고, 전쟁하는 마인크래프트 문명 서버.">
+  <meta name="theme-color" content="#02030a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ASGARD | Minecraft CIV Project">
+  <meta property="og:description" content="정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳">
+  <!-- 배포 후 og:image 는 https://아이디.github.io/저장소/assets/server.jpg 처럼 전체 주소로 바꿔 주세요. -->
+  <meta property="og:image" content="assets/server.jpg">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <script>document.documentElement.classList.add('is-js');</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="preload" as="image" href="assets/bg.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="bg-dim"></div></div>
 
+  <header class="nav" id="nav">
+    <a class="nav-brand" href="#top" aria-label="맨 위로">ASGARD</a>
+    <nav class="nav-links" aria-label="주요 메뉴">
+      <a href="#join">접속 가이드</a>
+      <a href="#map">세계 지도</a>
+      <a href="#plaza">외교 광장</a>
+      <a href="#team">운영진</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">디스코드 참가</a>
+  </header>
+
+  <main>
+    <!-- 1. 인트로 → 4분할 허브 -->
+    <section class="hero" id="top">
+      <p class="intro" aria-hidden="true">ASGARD</p>
+
+      <div class="stage">
+        <span class="axis axis-v" aria-hidden="true"></span>
+        <span class="axis axis-h" aria-hidden="true"></span>
+
+        <a class="panel p-tl" href="#join">
+          <span class="panel-in">
+            <strong class="panel-title"><span class="ico" aria-hidden="true">⚔️</span> 세계에 발 딛기</strong>
+            <span class="panel-sub">서버 주소 및 접속 가이드</span>
+          </span>
+        </a>
+        <a class="panel p-tr" href="#map">
+          <span class="panel-in">
+            <strong class="panel-title"><span class="ico" aria-hidden="true">🗺️</span> 실시간 세계 지도</strong>
+            <span class="panel-sub">대륙의 판도와 국가 영토 확인</span>
+          </span>
+        </a>
+        <a class="panel p-bl" href="#plaza">
+          <span class="panel-in">
+            <strong class="panel-title"><span class="ico" aria-hidden="true">📜</span> 외교 광장 및 연대기</strong>
+            <span class="panel-sub">국가 건국, 동맹, 전쟁 선포</span>
+          </span>
+        </a>
+        <a class="panel p-br" href="#discord">
+          <span class="panel-in">
+            <strong class="panel-title"><span class="ico" aria-hidden="true">💬</span> 공식 디스코드 합류</strong>
+            <span class="panel-sub">실시간 소통 및 규칙 안내</span>
+          </span>
+        </a>
+
+        <div class="core">
+          <span class="core-kicker">ASGARD SERVER</span>
+          <h1 class="core-title">Minecraft CIV Project</h1>
+          <p class="core-sub">정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳</p>
+        </div>
+      </div>
+
+      <a class="scroll-hint" href="#discord" aria-label="아래로 스크롤">
+        <span>아래로</span><i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- 2. 디스코드 참가 -->
+    <section class="section discord" id="discord">
+      <div class="wrap">
+        <h2>ASGARD에 합류하세요</h2>
+        <p class="lead">공지와 규칙, 모드 업데이트, 서버 주소는 모두 디스코드에서 먼저 알려드려요.</p>
+        <a class="btn btn-primary btn-lg" href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">
+          <span aria-hidden="true">💬</span> 디스코드 참가하기
+        </a>
+        <p class="fine">초대 링크 <a href="https://discord.gg/5cCmmJNDmy" target="_blank" rel="noopener noreferrer">discord.gg/5cCmmJNDmy</a></p>
+      </div>
+    </section>
+
+    <!-- 3. 접속 가이드 -->
+    <section class="section" id="join">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2><span aria-hidden="true">⚔️</span> 세계에 발 딛기</h2>
+          <p>서버 주소를 복사하고, 아래 순서대로 설치하면 바로 접속할 수 있어요.</p>
+        </div>
+
+        <div class="join-top">
+          <div class="addr-block">
+            <span class="label">서버 주소</span>
+            <code class="address" id="addr">chords-trainer.tun.ply.gg</code>
+            <div class="addr-actions">
+              <button class="btn btn-primary" id="copyAddr" type="button" data-copy="chords-trainer.tun.ply.gg">주소 복사</button>
+              <span class="copy-msg" id="copyMsg" role="status" aria-live="polite"></span>
+            </div>
+            <p class="fine">마인크래프트 → 멀티플레이 → 서버 추가에 붙여넣으세요.</p>
+          </div>
+          <figure class="shot">
+            <img src="assets/server.jpg" width="1280" height="720" alt="ASGARD 서버 로고와 마인크래프트 스티브" loading="lazy">
+          </figure>
+        </div>
+
+        <ol class="steps" aria-label="설치 가이드">
+          <li class="step">
+            <span class="step-no" aria-hidden="true">1</span>
+            <div>
+              <h3>Java 25 설치</h3>
+              <p>Windows x64용 JDK 25를 설치하세요. 설치 파일(<code>jdk-25_windows-x64_bin.exe</code>)은 디스코드 공지에도 첨부되어 있어요.</p>
+              <div class="actions">
+                <a class="btn" href="https://www.oracle.com/java/technologies/downloads/" target="_blank" rel="noopener noreferrer">Java 다운로드 페이지</a>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no" aria-hidden="true">2</span>
+            <div>
+              <h3>NeoForge 클라이언트 설치</h3>
+              <p>NeoForge installer(<span class="mcv">1.21.1</span>)를 실행해 <b>Install client</b>로 클라이언트를 설치하세요. 설치 중 jar 실행 오류가 나면 <code>jarfix.exe</code>를 한 번 실행한 뒤 다시 시도하면 해결돼요. jarfix 파일은 디스코드 공지에 있어요.</p>
+              <div class="actions">
+                <a class="btn" href="https://neoforged.net/" target="_blank" rel="noopener noreferrer">NeoForge 공식 사이트</a>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no" aria-hidden="true">3</span>
+            <div>
+              <h3>모드 설치</h3>
+              <p><kbd>Win</kbd> + <kbd>R</kbd>을 누르고 <code>%appdata%</code>를 입력해 실행하세요. 열린 폴더에서 <code>.minecraft</code> → <code>mods</code> 폴더에 모드 파일을 넣으면 돼요. 모드 업데이트는 디스코드 <b>모드-업데이트</b> 채널에 올라와요.</p>
+              <div class="actions">
+                <a class="btn btn-primary" href="https://drive.google.com/drive/folders/1MqHJhi0W1pWsF3ScRxhEZcfSEPRC_nMD?usp=sharing" target="_blank" rel="noopener noreferrer">모드 다운로드</a>
+              </div>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no" aria-hidden="true">4</span>
+            <div>
+              <h3>JVM 인수 설정</h3>
+              <p>모드를 넣은 뒤에는 런처에 인수(JVM 인수) 설정이 필요해요. 권장 값은 디스코드 <b>최적화-업데이트</b> 채널에서 확인하세요.</p>
+            </div>
+          </li>
+          <li class="step">
+            <span class="step-no" aria-hidden="true">5</span>
+            <div>
+              <h3>서버 접속</h3>
+              <p>멀티플레이에서 서버를 추가하고 위의 주소를 붙여넣으면 끝이에요. 주소는 디스코드 <b>server</b> 채널에도 고정되어 있어요.</p>
+            </div>
+          </li>
+        </ol>
+
+        <aside class="note">
+          <strong>알아두세요</strong>
+          <p>서버 리소스팩 사용 여부는 자유예요. 다만 X-ray, Freecam, Fullbright 같은 기능은 앞으로 허용 여부가 바뀔 수 있어요.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. 세계 지도 -->
+    <section class="section" id="map">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2><span aria-hidden="true">🗺️</span> 실시간 세계 지도</h2>
+          <p>대륙의 판도와 국가 영토를 한눈에 확인해요.</p>
+        </div>
+        <div class="map-frame" id="mapFrame">
+          <div class="map-empty">
+            <strong>지도를 준비하고 있어요</strong>
+            <p>서버 지도가 열리면 이곳에서 바로 볼 수 있어요. 소식은 디스코드에서 알려드릴게요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 외교 광장 (자유 채팅) -->
+    <section class="section" id="plaza">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2><span aria-hidden="true">📜</span> 외교 광장 및 연대기</h2>
+          <p>국가 건국, 동맹 제안, 전쟁 선포까지. 누구나 자유롭게 이야기할 수 있는 광장이에요.</p>
+        </div>
+
+        <div class="chat">
+          <div class="chat-bar">
+            <span class="chat-title">자유 채팅방</span>
+            <span class="chat-status" id="chatStatus" data-state="wait">연결 중…</span>
+          </div>
+          <ul class="chat-log" id="chatLog" aria-live="polite" aria-label="채팅 메시지">
+            <li class="chat-empty">첫 메시지를 남겨 보세요.</li>
+          </ul>
+          <form class="chat-form" id="chatForm" autocomplete="off">
+            <label class="sr" for="chatName">닉네임</label>
+            <input id="chatName" class="chat-name" type="text" maxlength="16" placeholder="닉네임" required>
+            <label class="sr" for="chatText">메시지</label>
+            <input id="chatText" class="chat-text" type="text" maxlength="300" placeholder="메시지를 입력하세요" required>
+            <button class="btn btn-primary" id="chatSend" type="submit">보내기</button>
+          </form>
+        </div>
+        <p class="fine" id="chatNote"></p>
+      </div>
+    </section>
+
+    <!-- 6. 운영진 -->
+    <section class="section" id="team">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2>운영진</h2>
+          <p>Minecraft CIV Project를 만들고 운영하는 사람들이에요.</p>
+        </div>
+        <div class="team">
+          <div class="lead-dev">
+            <span class="role">서버장</span>
+            <strong class="name">KOREAN_Z</strong>
+          </div>
+          <ul class="devs" aria-label="부 개발자">
+            <li><span class="role">부 개발자</span><strong class="name">KOREAN_X</strong></li>
+            <li><span class="role">부 개발자</span><strong class="name">KOREAN_Y</strong></li>
+            <li><span class="role">부 개발자</span><strong class="name">KOREAN_S</strong></li>
+            <li><span class="role">부 개발자</span><strong class="name">KOREAN_L</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>ASGARD</strong> Minecraft CIV Project</p>
+      <p class="fine">이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
