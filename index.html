@@ -25,6 +25,7 @@
     <a class="nav-brand" href="#top" aria-label="맨 위로">ASGARD</a>
     <nav class="nav-links" aria-label="주요 메뉴">
       <a href="#join">접속 가이드</a>
+      <a href="#trailer">트레일러</a>
       <a href="#map">세계 지도</a>
       <a href="#plaza">외교 광장</a>
       <a href="#team">운영진</a>
@@ -93,7 +94,25 @@
       </div>
     </section>
 
-    <!-- 3. 접속 가이드 -->
+    <!-- 3. ASGARD 트레일러 -->
+    <section class="section trailer-section" id="trailer">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD CINEMATIC</span>
+          <h2>서버 트레일러</h2>
+          <p>ASGARD의 세계와 문명을 영상으로 만나보세요.</p>
+        </div>
+        <div class="trailer-frame" id="trailerFrame" aria-label="ASGARD 공식 트레일러">
+          <div class="trailer-empty">
+            <span class="trailer-kicker">ASGARD ORIGINAL TRAILER</span>
+            <strong>COMING SOON</strong>
+            <p>공식 트레일러가 공개되면 이 공간에서 바로 재생됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 접속 가이드 -->
     <section class="section" id="join">
       <div class="wrap">
         <div class="sec-head">
@@ -166,6 +185,15 @@
         <aside class="note">
           <strong>알아두세요</strong>
           <p>서버 리소스팩 사용 여부는 자유예요. 다만 X-ray, Freecam, Fullbright 같은 기능은 앞으로 허용 여부가 바뀔 수 있어요.</p>
+        </aside>
+
+        <aside class="restart-notice" aria-label="서버 정기 재시작 안내">
+          <div class="restart-icon" aria-hidden="true">⟳</div>
+          <div>
+            <span class="label">DAILY SERVER MAINTENANCE</span>
+            <strong>서버 정기 자동 재시작</strong>
+            <p>서버는 매일 <b>오전 5:00</b>과 <b>오후 5:00</b>에 자동으로 재시작됩니다. <span>한국 시간(KST) 기준</span></p>
+          </div>
         </aside>
       </div>
     </section>
@@ -281,6 +309,7 @@
           <form id="siteSettingsForm" class="admin-form">
             <label>세계 지도 주소 (HTTPS)<input id="settingMapUrl" type="url" placeholder="https://... (비워두면 지도 미표시)"></label>
             <label>모드팩 다운로드 주소 (HTTPS)<input id="settingModpackUrl" type="url" placeholder="https://..." required></label>
+            <label>트레일러 YouTube 주소 (선택)<input id="settingTrailerUrl" type="url" placeholder="https://youtu.be/... 또는 YouTube 영상 주소"></label>
             <button class="btn btn-primary" type="submit">사이트 설정 저장</button>
           </form>
         </section>

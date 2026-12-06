@@ -81,11 +81,11 @@
 
   /* 5) 스크롤 진입: 섹션 콘텐츠가 부드럽게 올라오며 등장 */
   var revealTargets = document.querySelectorAll(
-    '.section .sec-head, .discord .wrap > h2, .discord .wrap > .lead, .discord .wrap > .btn, .addr-block, .shot, .step, .note, .map-frame, .country-section, .chat, .team, .footer-inner'
+    '.section .sec-head, .discord .wrap > h2, .discord .wrap > .lead, .discord .wrap > .btn, .trailer-frame, .addr-block, .shot, .step, .note, .restart-notice, .map-frame, .country-section, .chat, .team, .footer-inner'
   );
   revealTargets.forEach(function (el, index) {
     el.classList.add('reveal');
-    el.style.setProperty('--reveal-delay', (index % 4 * 75) + 'ms');
+    el.style.setProperty('--reveal-delay', (index % 4 * 28) + 'ms');
   });
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var revealObserver = new IntersectionObserver(function (entries, observer) {
@@ -95,7 +95,7 @@
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -55px 0px' });
+    }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
     revealTargets.forEach(function (el) { revealObserver.observe(el); });
   } else {
     revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
@@ -108,12 +108,12 @@
     var particles = [];
     var width = 0, height = 0, dpr = 1;
     function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.8);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.45);
       width = window.innerWidth; height = window.innerHeight;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var amount = Math.max(34, Math.min(78, Math.round(width * height / 24500)));
+      var amount = Math.max(28, Math.min(62, Math.round(width * height / 30000)));
       particles = Array.from({ length: amount }, function () {
         return { x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - .5) * .34, vy: -.18 - Math.random() * .55, r: .7 + Math.random() * 1.65, phase: Math.random() * Math.PI * 2, life: Math.random() };
       });
