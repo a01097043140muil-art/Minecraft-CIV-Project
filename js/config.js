@@ -1,11 +1,13 @@
 /* ASGARD 사이트 설정 */
 const _p = "minecraft-civ-project";
 window.ASGARD_CONFIG = {
+  adminUid: "pNY61KllQXa6FDfuzU7QjFuQvZ52",
+  craftyStatusUrl: "",
   mapUrl: "",
   modpackUrl: "https://google.com",
   trailerUrl: "",
   firebase: {
-    apiKey: "AIzaSyAeUeKY4rxhIJCFHH0q2nHEAhHeOF_eTqA",
+    apiKey: "AIzaSyB6Pu0fCIggGIga8pFmxM87VhKl_355EIA",
     authDomain: _p + ".firebaseapp.com",
     databaseURL: ["https://", _p, "-default-rtdb", ".firebaseio", ".com"].join(""),
     projectId: _p,
