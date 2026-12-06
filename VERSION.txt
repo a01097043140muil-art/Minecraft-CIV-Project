@@ -1,6 +1,1 @@
-ASGARD FINAL BUILD V11
-2026-12-07
-Audio: deep wooden block + cool resonant click
-Pixel-art hub icons and chat emotes
-Public chat rooms + invite-code gated private voice rooms
-Requires updated database.rules.json
+ASGARD V12 - CRAFTY STATUS / ACCESS CONTROL / FEEDBACK / PIXEL EMOTES / STEVE MASCOTS

@@ -28,6 +28,10 @@
   let authListenerAttached = false;
   let bugReportsUnsubscribe = null;
   let noticePostsUnsubscribe = null;
+  let feedbackUnsubscribe = null;
+  let accessLists = { whitelist: {}, blacklist: {} };
+  let accessMode = 'public';
+  let gateOverlay = null;
 
   function showMessage(message, kind) {
     feedback.textContent = message || '';
@@ -53,6 +57,10 @@
         const app = existing || appApi.initializeApp(fb, 'asgard-admin');
         auth = authApi.getAuth(app);
         db = dbApi.getDatabase(app);
+        if (!authListenerAttached) {
+          authListenerAttached = true;
+          authApi.onAuthStateChanged(auth, (user) => showDashboard(user));
+        }
         return { appApi, authApi, dbApi };
       });
     }
@@ -201,6 +209,8 @@
     renderMap(mapUrl);
     renderTrailer(trailerUrl);
     renderCountries(remoteSettings.countries || []);
+    accessMode = remoteSettings.accessMode || 'public';
+    updateAccessGate();
     if (modpackLink && /^https:\/\//i.test(String(modpackUrl || ''))) {
       modpackLink.href = modpackUrl;
     }
@@ -209,6 +219,112 @@
       $('settingModpackUrl').value = modpackUrl || DEFAULT_MODPACK;
       $('settingTrailerUrl').value = trailerUrl || '';
     }
+  }
+
+  function updateAccessGate() {
+    if (!gateOverlay) {
+      gateOverlay = document.createElement('div');
+      gateOverlay.className = 'site-access-gate';
+      gateOverlay.innerHTML = '<div class="site-access-gate-card"><span class="label">ASGARD GATEKEEPER</span><h2>아스가르드의 문이 잠시 닫혀 있어요.</h2><p class="gate-message">운영진이 세계를 정비하고 있어요. 잠시 후 다시 방문해 주세요!</p><form id="gateLoginForm"><input id="gateEmail" type="email" placeholder="ASGARD 계정 이메일" autocomplete="username" required><input id="gatePassword" type="password" placeholder="비밀번호" autocomplete="current-password" required><button class="btn btn-primary" type="submit">로그인하고 입장하기</button></form><p id="gateLoginStatus" role="status"></p><button class="btn btn-sm" id="gateAdminButton" type="button">관리자 로그인</button></div>';
+      document.body.appendChild(gateOverlay);
+      gateOverlay.querySelector('#gateAdminButton').addEventListener('click', () => $('adminOpen')?.click());
+      gateOverlay.querySelector('#gateLoginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        try {
+          const api = await connectFirebase();
+          await api.authApi.signInWithEmailAndPassword(auth, gateOverlay.querySelector('#gateEmail').value.trim(), gateOverlay.querySelector('#gatePassword').value);
+          gateOverlay.querySelector('#gateLoginStatus').textContent = '계정 확인 중이에요…';
+        } catch (error) { gateOverlay.querySelector('#gateLoginStatus').textContent = '로그인 정보를 확인해 주세요.'; }
+      });
+    }
+    const isAdmin = Boolean(currentUser && cfg.adminUid && cfg.adminUid !== 'REPLACE_WITH_ADMIN_UID' && currentUser.uid === cfg.adminUid);
+    const deniedByList = Boolean(currentUser && accessLists.blacklist && accessLists.blacklist[currentUser.uid]);
+    const requiresWhitelist = accessMode === 'whitelist';
+    const allowed = isAdmin || (!deniedByList && (accessMode === 'public' || (requiresWhitelist && currentUser && accessLists.whitelist && accessLists.whitelist[currentUser.uid])));
+    const blocked = accessMode === 'private' ? !isAdmin : (accessMode === 'whitelist' ? !allowed : deniedByList);
+    gateOverlay.hidden = !blocked;
+    document.body.classList.toggle('site-gated', blocked);
+    if (blocked) {
+      const title = gateOverlay.querySelector('h2');
+      const message = gateOverlay.querySelector('.gate-message');
+      title.textContent = deniedByList ? '현재 계정은 입장이 제한되어 있어요.' : (accessMode === 'private' ? '아스가르드의 문이 잠시 닫혀 있어요.' : '초대받은 탐험가만 입장할 수 있어요.');
+      message.textContent = deniedByList ? '운영진에게 문의해 주세요.' : (accessMode === 'private' ? '운영진이 세계를 정비하고 있어요. 잠시 후 다시 방문해 주세요!' : '허용 목록에 등록된 ASGARD 계정으로 로그인해 주세요.');
+      gateOverlay.querySelector('#gateLoginForm').hidden = accessMode === 'private' && !isAdmin;
+      gateOverlay.querySelector('#gateAdminButton').hidden = accessMode !== 'private';
+    }
+  }
+
+  function renderAccessList(kind, data) {
+    const container = $(kind === 'whitelist' ? 'whitelistEntries' : 'blacklistEntries');
+    if (!container) return;
+    container.replaceChildren();
+    const entries = Object.entries(data || {});
+    if (!entries.length) { const empty = document.createElement('p'); empty.className = 'admin-empty'; empty.textContent = '아직 등록된 사용자가 없어요.'; container.appendChild(empty); return; }
+    entries.forEach(([uid, item]) => {
+      const row = document.createElement('div'); row.className = 'admin-access-row';
+      const label = document.createElement('span'); label.textContent = `${item.name || '사용자'} · ${uid.slice(0, 9)}…`;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-sm'; remove.textContent = '해제';
+      remove.addEventListener('click', async () => {
+        try { const api = await connectFirebase(); await api.dbApi.remove(api.dbApi.ref(db, `accessControl/${kind}/${uid}`)); showMessage('접근 목록을 업데이트했어요.', 'success'); }
+        catch (error) { showMessage('목록을 변경하지 못했어요. Firebase 규칙을 확인해 주세요.', 'error'); }
+      });
+      row.append(label, remove); container.appendChild(row);
+    });
+  }
+
+  async function loadAccessLists(user) {
+    const api = await connectFirebase();
+    const isAdmin = Boolean(user && user.uid === cfg.adminUid && cfg.adminUid && cfg.adminUid !== 'REPLACE_WITH_ADMIN_UID');
+    if (isAdmin) {
+      api.dbApi.onValue(api.dbApi.ref(db, 'accessControl'), (snapshot) => {
+        const data = snapshot.val() || {};
+        accessLists = { whitelist: data.whitelist || {}, blacklist: data.blacklist || {} };
+        renderAccessList('whitelist', accessLists.whitelist);
+        renderAccessList('blacklist', accessLists.blacklist);
+        updateAccessGate();
+      }, (error) => console.warn('[ASGARD access lists]', error));
+    } else if (user) {
+      api.dbApi.onValue(api.dbApi.ref(db, `accessControl/whitelist/${user.uid}`), (snapshot) => {
+        accessLists.whitelist = snapshot.exists() ? { [user.uid]: snapshot.val() } : {};
+        updateAccessGate();
+      }, (error) => console.warn('[ASGARD whitelist check]', error));
+      api.dbApi.onValue(api.dbApi.ref(db, `accessControl/blacklist/${user.uid}`), (snapshot) => {
+        accessLists.blacklist = snapshot.exists() ? { [user.uid]: snapshot.val() } : {};
+        updateAccessGate();
+      }, (error) => console.warn('[ASGARD blacklist check]', error));
+    }
+  }
+
+  async function refreshCraftyStatus() {
+    const box = $('adminCraftyStatus');
+    if (!box) return;
+    const endpoint = String(cfg.craftyStatusUrl || '').trim();
+    if (!endpoint) { box.textContent = 'js/config.js에 craftyStatusUrl을 입력하면 서버 상태가 표시돼요.'; return; }
+    try {
+      const response = await fetch(endpoint, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const server = data.server || (Array.isArray(data.servers) ? data.servers[0] : data);
+      const running = Boolean(server.running);
+      box.replaceChildren();
+      const strong = document.createElement('strong'); strong.textContent = running ? '🟢 서버 실행 중' : '🔴 서버 오프라인';
+      const small = document.createElement('small'); small.textContent = `접속자 ${server.online_players ?? server.online ?? 0}/${server.max_players ?? server.max ?? '?'} · CPU ${server.cpu ?? '?'}% · RAM ${server.mem ?? '?'} MB`;
+      box.append(strong, small);
+    } catch (error) { box.textContent = '서버 상태 중계 API에 연결하지 못했어요. 주소와 Worker 설정을 확인해 주세요.'; }
+  }
+
+  function watchAdminFeedback() {
+    if (feedbackUnsubscribe) feedbackUnsubscribe();
+    const apiPromise = connectFirebase();
+    apiPromise.then((api) => {
+      feedbackUnsubscribe = api.dbApi.onValue(api.dbApi.ref(db, 'feedback'), (snapshot) => {
+        const container = $('adminFeedbackEntries'); if (!container) return;
+        container.replaceChildren();
+        const items = Object.entries(snapshot.val() || {}).sort((x,y) => Number(y[1]?.createdAt || 0)-Number(x[1]?.createdAt || 0)).slice(0,40);
+        if (!items.length) { const p=document.createElement('p'); p.className='admin-empty'; p.textContent='아직 도착한 피드백이 없어요.'; container.appendChild(p); return; }
+        items.forEach(([id,item]) => { const card=document.createElement('article'); card.className='admin-bug-card'; const h=document.createElement('strong'); h.textContent=`${item.category || '기타'} · ${item.name || '익명 탐험가'}`; const p=document.createElement('p'); p.textContent=item.text || ''; const d=document.createElement('small'); d.textContent=new Date(item.createdAt || Date.now()).toLocaleString('ko-KR'); const del=document.createElement('button'); del.className='btn btn-sm'; del.type='button'; del.textContent='삭제'; del.addEventListener('click',async()=>{try{await api.dbApi.remove(api.dbApi.ref(db,`feedback/${id}`));}catch(e){showMessage('피드백을 삭제하지 못했어요.','error');}}); card.append(h,p,d,del); container.appendChild(card); });
+      }, (error) => console.warn('[ASGARD feedback admin]', error));
+    }).catch((error) => console.warn('[ASGARD feedback admin]', error));
   }
 
   async function loadPublicSettings() {
@@ -534,17 +650,29 @@
 
   function showDashboard(user) {
     currentUser = user || null;
-    loginView.hidden = Boolean(user);
-    dashboard.hidden = !user;
-    if (user) {
+    const isAdmin = Boolean(user && cfg.adminUid && cfg.adminUid !== 'REPLACE_WITH_ADMIN_UID' && user.uid === cfg.adminUid);
+    loginView.hidden = isAdmin;
+    dashboard.hidden = !isAdmin;
+    if (user && !isAdmin) {
+      showMessage('로그인은 확인했지만 관리자 권한이 없는 계정이에요. 허용된 계정으로 접속해 주세요.', 'error');
+      loadAccessLists(user).catch((error) => console.warn('[ASGARD access check]', error));
+      updateAccessGate();
+      return;
+    }
+    if (isAdmin) {
       $('adminSessionName').textContent = `${user.email || '관리자'} 인증됨`;
       settingsDirty = false;
       $('settingMapUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'mapUrl') ? remoteSettings.mapUrl : (cfg.mapUrl || '');
       $('settingModpackUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'modpackUrl') ? remoteSettings.modpackUrl : DEFAULT_MODPACK;
       $('settingTrailerUrl').value = Object.prototype.hasOwnProperty.call(remoteSettings, 'trailerUrl') ? remoteSettings.trailerUrl : (cfg.trailerUrl || '');
+      $('adminAccessMode').value = remoteSettings.accessMode || 'public';
       buildCountryEditor(remoteSettings.countries || []);
       watchAdminBugReports(user);
       watchAdminNotices(user);
+      loadAccessLists(user).catch((error) => console.warn('[ASGARD access]', error));
+      watchAdminFeedback();
+      refreshCraftyStatus();
+      updateAccessGate();
     } else {
       if (bugReportsUnsubscribe) {
         bugReportsUnsubscribe();
@@ -554,6 +682,8 @@
         noticePostsUnsubscribe();
         noticePostsUnsubscribe = null;
       }
+      if (feedbackUnsubscribe) { feedbackUnsubscribe(); feedbackUnsubscribe = null; }
+      updateAccessGate();
     }
   }
 
@@ -565,10 +695,7 @@
     if (firebaseConfigured()) {
       try {
         const api = await connectFirebase();
-        if (!authListenerAttached) {
-          authListenerAttached = true;
-          api.authApi.onAuthStateChanged(auth, (user) => showDashboard(user));
-        }
+
       } catch (error) {
         showMessage(error.message || 'Firebase 연결에 실패했어요.', 'error');
       }
@@ -579,6 +706,38 @@
     modal.hidden = true;
     document.body.classList.remove('admin-opened');
   }
+
+  $('adminAccessMode').addEventListener('change', async () => {
+    if (!currentUser) return showMessage('관리자 로그인이 필요해요.', 'error');
+    try { const api = await connectFirebase(); await api.dbApi.set(api.dbApi.ref(db, 'publicSite/accessMode'), $('adminAccessMode').value); showMessage('사이트 공개 설정을 저장했어요.', 'success'); }
+    catch (error) { showMessage('설정을 저장하지 못했어요. Firebase 규칙을 확인해 주세요.', 'error'); }
+  });
+  $('addWhitelistForm').addEventListener('submit', async (event) => {
+    event.preventDefault(); if (!currentUser) return;
+    const uid=$('whitelistUid').value.trim(); const name=$('whitelistName').value.trim().slice(0,24);
+    try { const api=await connectFirebase(); await api.dbApi.set(api.dbApi.ref(db,`accessControl/whitelist/${uid}`),{name,addedAt:Date.now()}); event.target.reset(); showMessage('화이트리스트에 추가했어요!', 'success'); }
+    catch(error) { showMessage('허용 목록에 추가하지 못했어요. UID와 규칙을 확인해 주세요.', 'error'); }
+  });
+  $('addBlacklistForm').addEventListener('submit', async (event) => {
+    event.preventDefault(); if (!currentUser) return;
+    const uid=$('blacklistUid').value.trim(); const name=$('blacklistName').value.trim().slice(0,24);
+    if (uid === currentUser.uid) return showMessage('현재 로그인한 관리자 계정은 차단할 수 없어요.', 'error');
+    try { const api=await connectFirebase(); await api.dbApi.set(api.dbApi.ref(db,`accessControl/blacklist/${uid}`),{name,addedAt:Date.now()}); event.target.reset(); showMessage('블랙리스트에 추가했어요.', 'success'); }
+    catch(error) { showMessage('차단 목록에 추가하지 못했어요. UID와 규칙을 확인해 주세요.', 'error'); }
+  });
+  $('refreshCraftyStatus').addEventListener('click', refreshCraftyStatus);
+
+  $('feedbackForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const status=$('feedbackStatus');
+    const category=$('feedbackCategory').value;
+    const name=String($('feedbackName').value || '').trim().slice(0,16) || '익명 탐험가';
+    const text=String($('feedbackText').value || '').trim().slice(0,1500);
+    if (text.length < 10) { status.textContent='10자 이상 적어주시면 운영진이 더 잘 이해할 수 있어요!'; return; }
+    if (!firebaseConfigured()) { status.textContent='피드백 저장을 위해 Firebase 연결이 필요해요.'; return; }
+    try { const api=await connectFirebase(); const ref=api.dbApi.push(api.dbApi.ref(db,'feedback')); await api.dbApi.set(ref,{category,name,text,createdAt:Date.now(),status:'new'}); $('feedbackForm').reset(); status.textContent='소중한 의견을 보내주셔서 고마워요! 운영진에게 전달했어요. 💙'; }
+    catch(error) { console.error('[ASGARD feedback]',error); status.textContent='전송에 실패했어요. 잠시 후 다시 시도해 주세요.'; }
+  });
 
   $('adminOpen').addEventListener('click', openModal);
   modal.querySelectorAll('[data-admin-close]').forEach((el) => el.addEventListener('click', closeModal));

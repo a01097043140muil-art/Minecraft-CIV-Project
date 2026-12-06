@@ -1,9 +1,9 @@
 {
   "rules": {
     "messages": {
-      ".read": true,
+      ".read": "((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
       "$id": {
-        ".write": "!data.exists() && newData.exists()",
+        ".write": "!data.exists() && newData.exists() && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
         ".validate": "newData.hasChildren(['name','text','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('ts').val() == now",
         "name": {},
         "text": {},
@@ -15,24 +15,27 @@
     },
     "publicSite": {
       ".read": true,
-      ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'"
+      ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+      "accessMode": {
+        ".validate": "newData.val() == 'public' || newData.val() == 'private' || newData.val() == 'whitelist'"
+      }
     },
     "userProfiles": {
-      ".read": "auth != null",
+      ".read": "auth != null && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
       ".indexOn": [
         "normalizedName"
       ],
       "$uid": {
         "displayName": {
-          ".write": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && auth.uid == $uid) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16"
         },
         "normalizedName": {
-          ".write": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && auth.uid == $uid) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 16"
         },
         "createdAt": {
-          ".write": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && auth.uid == $uid) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.isNumber()"
         },
         "title": {
@@ -46,9 +49,9 @@
     },
     "friendRequests": {
       "$toUid": {
-        ".read": "auth != null && auth.uid == $toUid",
+        ".read": "auth != null && auth.uid == $toUid && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
         "$requestId": {
-          ".write": "auth != null && ((!data.exists() && auth.uid == newData.child('fromUid').val() && newData.child('toUid').val() == $toUid && newData.child('status').val() == 'pending') || (data.exists() && auth.uid == $toUid && data.child('status').val() == 'pending' && newData.child('fromUid').val() == data.child('fromUid').val() && newData.child('toUid').val() == $toUid && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')) || (!newData.exists() && auth.uid == data.child('fromUid').val() && data.child('status').val() == 'pending'))",
+          ".write": "(auth != null && ((!data.exists() && auth.uid == newData.child('fromUid').val() && newData.child('toUid').val() == $toUid && newData.child('status').val() == 'pending') || (data.exists() && auth.uid == $toUid && data.child('status').val() == 'pending' && newData.child('fromUid').val() == data.child('fromUid').val() && newData.child('toUid').val() == $toUid && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')) || (!newData.exists() && auth.uid == data.child('fromUid').val() && data.child('status').val() == 'pending'))) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['fromUid','fromName','toUid','status','createdAt']) && newData.child('fromUid').isString() && newData.child('fromName').isString() && newData.child('fromName').val().length <= 16 && newData.child('toUid').val() == $toUid && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')",
           "fromUid": {},
           "fromName": {},
@@ -63,9 +66,9 @@
     },
     "friendOutbox": {
       "$fromUid": {
-        ".read": "auth != null && auth.uid == $fromUid",
+        ".read": "auth != null && auth.uid == $fromUid && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
         "$requestId": {
-          ".write": "auth != null && ((!data.exists() && auth.uid == $fromUid && newData.child('fromUid').val() == $fromUid && newData.child('toUid').exists() && newData.child('status').val() == 'pending') || (data.exists() && auth.uid == data.child('toUid').val() && newData.child('fromUid').val() == $fromUid && newData.child('toUid').val() == data.child('toUid').val() && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')) || (!newData.exists() && auth.uid == $fromUid))",
+          ".write": "(auth != null && ((!data.exists() && auth.uid == $fromUid && newData.child('fromUid').val() == $fromUid && newData.child('toUid').exists() && newData.child('status').val() == 'pending') || (data.exists() && auth.uid == data.child('toUid').val() && newData.child('fromUid').val() == $fromUid && newData.child('toUid').val() == data.child('toUid').val() && (newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')) || (!newData.exists() && auth.uid == $fromUid))) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['fromUid','toUid','toName','status','createdAt']) && newData.child('fromUid').val() == $fromUid && newData.child('toUid').isString() && newData.child('toName').isString() && newData.child('toName').val().length <= 16 && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'accepted' || newData.child('status').val() == 'declined')",
           "fromUid": {},
           "toUid": {},
@@ -80,9 +83,9 @@
     },
     "friends": {
       "$uid": {
-        ".read": "auth != null && auth.uid == $uid",
+        ".read": "auth != null && auth.uid == $uid && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
         "$friendUid": {
-          ".write": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && auth.uid == $uid) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['uid','displayName']) && newData.child('uid').val() == $friendUid && newData.child('displayName').isString() && newData.child('displayName').val().length <= 16",
           "uid": {},
           "displayName": {},
@@ -94,10 +97,10 @@
       }
     },
     "voiceRooms": {
-      ".read": "auth != null",
+      ".read": "auth != null && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
       "$roomId": {
         "meta": {
-          ".write": "auth != null && ((!data.exists() && newData.child('createdBy').val() == auth.uid) || (!newData.exists() && (data.child('createdBy').val() == auth.uid || !root.child('voiceRooms').child($roomId).child('members').exists())))",
+          ".write": "(auth != null && ((!data.exists() && newData.child('createdBy').val() == auth.uid) || (!newData.exists() && (data.child('createdBy').val() == auth.uid || !root.child('voiceRooms').child($roomId).child('members').exists())))) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['name','createdBy','createdByName','createdAt','visibility']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 24 && newData.child('createdBy').isString() && newData.child('createdByName').isString() && newData.child('createdByName').val().length <= 16 && (newData.child('visibility').val() == 'public' || newData.child('visibility').val() == 'private') && (newData.child('visibility').val() == 'public' || (newData.child('accessCodeHash').isString() && newData.child('accessCodeHash').val().length == 64))",
           "name": {},
           "createdBy": {},
@@ -111,7 +114,7 @@
         },
         "members": {
           "$memberUid": {
-            ".write": "auth != null && auth.uid == $memberUid",
+            ".write": "(auth != null && auth.uid == $memberUid) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
             ".validate": "newData.hasChildren(['uid','displayName','joinedAt']) && newData.child('uid').val() == $memberUid && newData.child('displayName').isString() && newData.child('displayName').val().length <= 16",
             "uid": {},
             "displayName": {},
@@ -125,9 +128,9 @@
     },
     "voiceSignals": {
       "$targetUid": {
-        ".read": "auth != null && auth.uid == $targetUid",
+        ".read": "auth != null && auth.uid == $targetUid && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
         "$signalId": {
-          ".write": "auth != null && ((!data.exists() && auth.uid == newData.child('fromUid').val() && newData.child('toUid').val() == $targetUid && root.child('voiceRooms').child(newData.child('roomId').val()).child('members').child(auth.uid).exists() && root.child('voiceRooms').child(newData.child('roomId').val()).child('members').child($targetUid).exists()) || (data.exists() && auth.uid == $targetUid && !newData.exists()))",
+          ".write": "(auth != null && ((!data.exists() && auth.uid == newData.child('fromUid').val() && newData.child('toUid').val() == $targetUid && root.child('voiceRooms').child(newData.child('roomId').val()).child('members').child(auth.uid).exists() && root.child('voiceRooms').child(newData.child('roomId').val()).child('members').child($targetUid).exists()) || (data.exists() && auth.uid == $targetUid && !newData.exists()))) && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['fromUid','toUid','roomId','type','payload','createdAt']) && newData.child('fromUid').isString() && newData.child('toUid').val() == $targetUid && newData.child('roomId').isString() && (newData.child('type').val() == 'offer' || newData.child('type').val() == 'answer' || newData.child('type').val() == 'ice') && newData.child('payload').exists()",
           "fromUid": {},
           "toUid": {},
@@ -142,7 +145,7 @@
       }
     },
     "notices": {
-      ".read": true,
+      ".read": "((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
       ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
       "$noticeId": {
         ".validate": "newData.hasChildren(['title','content','author','createdAt']) && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 80 && newData.child('content').isString() && newData.child('content').val().length >= 2 && newData.child('content').val().length <= 1500 && newData.child('author').isString() && newData.child('author').val().length <= 24 && newData.child('createdAt').isNumber()",
@@ -158,7 +161,7 @@
     "bugReports": {
       ".read": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
       "$reportId": {
-        ".write": "auth != null && (auth.uid == 'REPLACE_WITH_ADMIN_UID' || (!data.exists() && newData.child('uid').val() == auth.uid))",
+        ".write": "(auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (!data.exists() && newData.exists() && auth != null && newData.child('uid').val() == auth.uid && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists())))))",
         ".validate": "newData.hasChildren(['uid','nickname','category','description','createdAt','status']) && newData.child('uid').isString() && newData.child('nickname').isString() && newData.child('nickname').val().length <= 16 && newData.child('category').isString() && newData.child('category').val().length <= 40 && newData.child('description').isString() && newData.child('description').val().length >= 10 && newData.child('description').val().length <= 1200 && newData.child('createdAt').isNumber() && (newData.child('status').val() == 'open' || newData.child('status').val() == 'resolved')",
         "uid": {},
         "nickname": {},
@@ -174,10 +177,10 @@
       }
     },
     "chatRooms": {
-      ".read": true,
+      ".read": "((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
       "$roomId": {
         "meta": {
-          ".write": "!data.exists() && newData.exists()",
+          ".write": "!data.exists() && newData.exists() && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           ".validate": "newData.hasChildren(['name','visibility','createdAt']) && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 24 && newData.child('visibility').val() == 'public' && newData.child('createdAt').val() == now",
           "name": {},
           "visibility": {},
@@ -187,9 +190,9 @@
           }
         },
         "messages": {
-          ".read": true,
+          ".read": "((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
           "$messageId": {
-            ".write": "!data.exists() && newData.exists()",
+            ".write": "!data.exists() && newData.exists() && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))",
             ".validate": "newData.hasChildren(['name','text','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('ts').val() == now",
             "name": {},
             "text": {},
@@ -198,6 +201,55 @@
               ".validate": false
             }
           }
+        }
+      }
+    },
+    "feedback": {
+      ".read": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+      "$id": {
+        ".write": "(!data.exists() && newData.exists() && ((auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID') || (root.child('publicSite/accessMode').val() != 'private' && (auth == null || !root.child('accessControl/blacklist').child(auth.uid).exists()) && (root.child('publicSite/accessMode').val() != 'whitelist' || (auth != null && root.child('accessControl/whitelist').child(auth.uid).exists()))))) || (auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID' && !newData.exists())",
+        ".validate": "newData.hasChildren(['category','name','text','createdAt','status']) && newData.child('category').isString() && newData.child('category').val().length <= 40 && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('text').isString() && newData.child('text').val().length >= 10 && newData.child('text').val().length <= 1500 && newData.child('createdAt').isNumber() && newData.child('status').val() == 'new'",
+        "category": {},
+        "name": {},
+        "text": {},
+        "createdAt": {},
+        "status": {},
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "accessControl": {
+      ".read": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+      "settings": {
+        ".read": true,
+        ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+        "mode": {
+          ".validate": "newData.val() == 'public' || newData.val() == 'private' || newData.val() == 'whitelist'"
+        }
+      },
+      "whitelist": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+          ".validate": "newData.hasChildren(['name','addedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('addedAt').isNumber()",
+          "name": {},
+          "addedAt": {},
+          "$other": {
+            ".validate": false
+          },
+          ".read": "auth != null && auth.uid == $uid"
+        }
+      },
+      "blacklist": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'",
+          ".validate": "newData.hasChildren(['name','addedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('addedAt').isNumber()",
+          "name": {},
+          "addedAt": {},
+          "$other": {
+            ".validate": false
+          },
+          ".read": "auth != null && auth.uid == $uid"
         }
       }
     }

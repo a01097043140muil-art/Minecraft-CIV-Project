@@ -41,7 +41,17 @@ const pixelIcons = {
   ':laugh:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f3cf68" d="M3 1h10v2h2v10h-2v2H3v-2H1V3h2z"/><path fill="#433b32" d="M4 4h2v3H4zM10 4h2v3h-2zM4 9h8v3H4z"/></svg>',
   ':diamond:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#70e4f5" d="M4 1h8l3 5-7 9-7-9z"/><path fill="#d7fbff" d="M5 3h3v3H5zM2 6h3v2H2z"/></svg>',
   ':scroll:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d9bd83" d="M2 1h12v2H2zM1 3h2v10H1zM13 3h2v10h-2zM2 13h12v2H2z"/><path fill="#9b7540" d="M5 5h6v1H5zM5 8h6v1H5zM5 11h4v1H5z"/></svg>',
-  ':heart:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ff6b82" d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2H8v2H6v-2H4v-2H2V9H0V4h2z"/></svg>'
+  ':heart:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#ff6b82" d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2H8v2H6v-2H4v-2H2V9H0V4h2z"/></svg>',
+  ':gold:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f4c84b" d="M3 1h10v2h2v10h-2v2H3v-2H1V3h2z"/><path fill="#fff0a0" d="M4 3h5v2H4zM3 6h2v3H3z"/></svg>',
+  ':emerald:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#42d68b" d="M5 0h6v2h3v4h2v4h-2v4h-3v2H5v-2H2v-4H0V6h2V2h3z"/><path fill="#b5ffda" d="M5 3h3v4H5z"/></svg>',
+  ':redstone:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#e64b55" d="M2 2h12v12H2z"/><path fill="#ffb0a5" d="M5 4h6v2H5zM4 7h2v4H4z"/></svg>',
+  ':torch:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#a87545" d="M7 5h3v11H7z"/><path fill="#ffce58" d="M6 1h4v2h2v4H4V3h2z"/><path fill="#fff0a3" d="M7 2h2v3H7z"/></svg>',
+  ':cake:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f2c2d1" d="M2 5h12v3h1v7H1V8h1z"/><path fill="#fff1f3" d="M2 3h3v2H2zM7 2h3v3H7zM12 3h2v2h-2z"/><path fill="#bd6d88" d="M1 10h14v2H1z"/></svg>',
+  ':book:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#a45d42" d="M1 1h13v14H1z"/><path fill="#f2dfb8" d="M3 3h9v10H3z"/><path fill="#bd9a64" d="M5 5h5v1H5zM5 8h5v1H5zM5 11h3v1H5z"/></svg>',
+  ':crown:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#f5ca53" d="M1 4h2v3h2V4h2v3h2V4h2v3h2V4h2v9H1z"/><path fill="#fff0a0" d="M2 2h2v2H2zM7 1h2v2H7zM12 2h2v2h-2z"/></svg>',
+  ':villager:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#bd855d" d="M3 2h10v11H3z"/><path fill="#6b4938" d="M2 1h12v3H2z"/><path fill="#fff" d="M4 5h3v2H4zM9 5h3v2H9z"/><path fill="#45332c" d="M7 8h2v3H7zM5 12h6v2H5z"/></svg>',
+  ':creeper:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#5bbd62" d="M2 1h12v14H2z"/><path fill="#183d2b" d="M4 4h3v3H4zM9 4h3v3H9zM6 7h4v2H6zM5 9h2v4H5zM9 9h2v4H9z"/></svg>',
+  ':wolf:':'<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#aeb9c8" d="M2 1h3v3h6V1h3v4h1v8h-2v2H3v-2H1V5h1z"/><path fill="#e9f0f8" d="M4 5h2v2H4zM10 5h2v2h-2z"/><path fill="#3c4858" d="M7 9h2v2H7z"/></svg>'
 };
 
 const timeFmt = new Intl.DateTimeFormat('ko-KR', { hour: '2-digit', minute: '2-digit' });
@@ -90,7 +100,7 @@ function render({ name, text, ts }) {
   head.append(who, when);
   const body = document.createElement('p');
   const safeText = clean(text, MAX_TEXT);
-  const tokenPattern = /(:sword:|:shield:|:pickaxe:|:axe:|:diamond:|:brick:|:fire:|:potion:|:scroll:|:castle:|:tree:|:smile:|:laugh:|:heart:)/g;
+  const tokenPattern = /(:sword:|:shield:|:pickaxe:|:axe:|:diamond:|:brick:|:fire:|:potion:|:scroll:|:castle:|:tree:|:smile:|:laugh:|:heart:|:gold:|:emerald:|:redstone:|:torch:|:cake:|:book:|:crown:|:villager:|:creeper:|:wolf:)/g;
   safeText.split(tokenPattern).forEach((part) => {
     if (pixelIcons[part]) { const icon = document.createElement('span'); icon.className = 'pixel-chat-icon'; icon.setAttribute('aria-label', part.slice(1,-1)); icon.innerHTML = pixelIcons[part]; body.append(icon); }
     else body.append(document.createTextNode(part));

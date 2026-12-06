@@ -129,7 +129,7 @@
 
   /* 5) 스크롤 진입: 섹션 콘텐츠가 부드럽게 올라오며 등장 */
   var revealTargets = document.querySelectorAll(
-    '.section .sec-head, .discord .wrap > h2, .discord .wrap > .lead, .discord .wrap > .btn, .trailer-frame, .addr-block, .shot, .step, .note, .restart-notice, .map-frame, .country-section, .chat, .team, .footer-inner, .social-auth-card, .social-card, .bug-report-card, .notice-wall-card, .jvm-card, .jarfix-card, .setup-check-card, .faq-item'
+    '.section .sec-head, .discord .wrap > h2, .discord .wrap > .lead, .discord .wrap > .btn, .trailer-frame, .addr-block, .shot, .step, .note, .restart-notice, .map-frame, .country-section, .chat, .team, .footer-inner, .social-auth-card, .social-card, .bug-report-card, .feedback-card, .notice-wall-card, .jvm-card, .jarfix-card, .setup-check-card, .faq-item, .server-status-card, .manifesto-wrap, .formal-steve'
   );
   revealTargets.forEach(function (el, index) {
     el.classList.add('reveal');
@@ -460,4 +460,54 @@
   } else if (noticeSection) {
     loadNotices();
   }
+
+  /* 7) Crafty Controller 상태: 비밀 API 토큰이 없는 공개 중계 주소만 호출 */
+  var statusUrl = String(cfg.craftyStatusUrl || '').trim();
+  var statusPanel = document.getElementById('serverStatusPanel');
+  var statusValue = document.getElementById('serverStatusValue');
+  var statusPlayers = document.getElementById('serverPlayers');
+  var statusUpdated = document.getElementById('serverStatusUpdated');
+  var statusHint = document.getElementById('serverStatusHint');
+  async function refreshPublicServerStatus() {
+    if (!statusPanel || !statusUrl) {
+      if (statusValue) statusValue.textContent = '상태 연동 준비 중';
+      if (statusPlayers) statusPlayers.textContent = '운영진이 서버 관제 연결을 준비하고 있어요.';
+      if (statusUpdated) statusUpdated.textContent = 'Crafty Controller 중계 주소 설정 후 표시됩니다.';
+      return;
+    }
+    try {
+      var response = await fetch(statusUrl, { cache: 'no-store' });
+      if (!response.ok) throw new Error('status ' + response.status);
+      var payload = await response.json();
+      var server = payload.server || (Array.isArray(payload.servers) ? payload.servers[0] : payload);
+      var running = Boolean(server.running);
+      statusPanel.dataset.state = running ? 'online' : 'offline';
+      statusValue.textContent = running ? '서버 실행 중' : '서버 오프라인';
+      statusPlayers.textContent = '접속자 ' + (server.online_players ?? server.online ?? 0) + ' / ' + (server.max_players ?? server.max ?? '?');
+      statusUpdated.textContent = '마지막 확인 ' + new Date().toLocaleTimeString('ko-KR');
+      if (statusHint) statusHint.textContent = running ? '지금 아스가르드의 문이 열려 있어요. 어서 합류해 볼까요?' : '서버가 쉬어 가는 중이에요. 잠시 후 다시 확인해 주세요.';
+    } catch (error) {
+      statusPanel.dataset.state = 'error';
+      statusValue.textContent = '상태 확인 지연';
+      statusPlayers.textContent = '서버 관제 연결을 확인하고 있어요.';
+      statusUpdated.textContent = '잠시 후 자동으로 다시 확인합니다.';
+    }
+  }
+  refreshPublicServerStatus();
+  if (statusUrl) window.setInterval(refreshPublicServerStatus, 15000);
+
+  /* 8) 가끔 고개를 내밀고 인사하는 작은 스티브 */
+  var stevePop = document.getElementById('stevePop');
+  if (stevePop && !reduceMotion) {
+    var steveTimer = 0;
+    function showSteve() {
+      if (document.hidden || window.matchMedia('(max-width: 640px)').matches && Math.random() < .45) { steveTimer = window.setTimeout(showSteve, 18000); return; }
+      stevePop.classList.add('is-waving');
+      window.setTimeout(function () { stevePop.classList.remove('is-waving'); }, 4300);
+      steveTimer = window.setTimeout(showSteve, 26000 + Math.random() * 24000);
+    }
+    steveTimer = window.setTimeout(showSteve, 9000 + Math.random() * 8000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stevePop.classList.remove('is-waving'); });
+  }
+
 })();

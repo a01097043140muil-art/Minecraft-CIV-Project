@@ -1,0 +1,9 @@
+name = "asgard-crafty-status"
+main = "worker.js"
+compatibility_date = "2026-12-07"
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR_GITHUB_USERNAME.github.io"
+# Set secrets with: wrangler secret put CRAFTY_BASE_URL
+# wrangler secret put CRAFTY_API_TOKEN
+# Optional: wrangler secret put CRAFTY_SERVER_ID

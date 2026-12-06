@@ -366,3 +366,34 @@ V8에서는 신규 Firebase 경로를 추가하지 않았으므로 V7의 `databa
 3. Firebase를 이미 연결했다면 `js/config.js`의 실제 설정값을 보존합니다.
 4. Firebase Realtime Database의 Rules에 패키지의 `database.rules.json` 전체를 적용하고 `REPLACE_WITH_ADMIN_UID`를 서버장 UID로 교체합니다. V11은 `chatRooms` 경로와 음성방 공개 범위 필드를 추가하므로 규칙 갱신이 필요합니다.
 5. 사이트를 HTTPS로 열고 로그인한 뒤 공개 채팅방과 음성방을 테스트합니다. 음성은 마이크 권한이 필요하며, 일부 네트워크에서는 TURN 서버가 필요합니다.
+
+
+## V12 추가 기능 및 연결 안내
+
+### Crafty Controller 실시간 상태
+
+1. Node.js 환경에서 `npm install -g wrangler`를 실행하고 `wrangler login`으로 Cloudflare에 로그인합니다.
+2. 프로젝트의 `cloudflare-worker` 폴더로 이동해 `wrangler secret put CRAFTY_BASE_URL`, `wrangler secret put CRAFTY_API_TOKEN`을 차례로 실행하고 각 값을 입력합니다. 필요하면 `wrangler secret put CRAFTY_SERVER_ID`도 실행합니다.
+3. `wrangler.toml`의 `ALLOWED_ORIGIN`을 실제 GitHub Pages 사이트 Origin으로 바꾸고 `wrangler deploy`를 실행합니다.
+4. Crafty API 토큰은 절대로 `js/config.js`, GitHub 저장소, 브라우저 코드에 넣지 마세요. 이 Worker는 서버 상태 조회만 공개하고 시작/중지/콘솔 제어는 노출하지 않습니다.
+5. 배포된 Worker의 `/status` 주소를 `js/config.js`의 `craftyStatusUrl`에 입력합니다.
+
+Crafty Controller v4의 상태 조회 경로는 `/api/v2/servers/status/`입니다. Crafty 서버의 API 접근 권한과 TLS 인증서를 올바르게 구성하세요. 기본 자체 서명 인증서 환경에서 Worker가 TLS 오류를 내면 유효한 HTTPS 인증서를 Crafty 앞단에 설치해야 합니다.
+
+### 사이트 공개/비공개 및 접근 목록
+
+- 관리자 패널에서 전체 공개 / 관리자 전용 / 화이트리스트 전용을 선택합니다.
+- 화이트리스트와 블랙리스트에는 Firebase Authentication UID를 입력합니다. UID는 Firebase Console → Authentication → Users에서 확인할 수 있어요.
+- `database.rules.json` 전체를 Firebase Realtime Database Rules에 반영하고, `REPLACE_WITH_ADMIN_UID`를 `database.rules.json` 전체와 `js/config.js`의 `adminUid`에 실제 서버장 UID로 바꿔야 합니다.
+- 이 GitHub Pages 버전의 비공개 화면은 클라이언트 접근 게이트입니다. HTML/CSS/JS 정적 파일 자체는 GitHub Pages에서 공개되므로, 소스와 모든 페이지 파일까지 비공개해야 한다면 Cloudflare Access 또는 인증이 적용된 서버 호스팅으로 옮겨야 합니다. Firebase 규칙은 데이터 쓰기/접근을 별도로 보호합니다.
+- 블랙리스트/화이트리스트는 Firebase Rules에서도 검사되도록 구성했습니다. 다만 Firebase Rules 배포 후 테스트 계정으로 반드시 접근 테스트를 진행하세요.
+
+### 피드백 및 채팅 이모티콘
+
+- 새 피드백은 Firebase `feedback` 경로에 저장되며 관리자 패널에서 확인/삭제할 수 있습니다. 공개 제출 폼이므로 악성 스팸 방지를 강화하려면 Cloudflare Turnstile 또는 서버 측 rate limit을 추가하세요.
+- 채팅 이모티콘은 `:gold:`, `:emerald:`, `:redstone:`, `:torch:`, `:cake:`, `:book:`, `:crown:`, `:villager:`, `:creeper:`, `:wolf:` 등이 추가됐습니다.
+- 작은 스티브는 일정 간격으로 화면 오른쪽에서 인사하고, 페이지 하단에는 정장 차림 안내자가 표시됩니다.
+
+### Firebase 설정 주의
+
+기존 `js/config.js`의 Firebase 프로젝트 값은 유지하고 `craftyStatusUrl`만 추가/수정하세요. 새 `database.rules.json`을 적용하기 전에 현재 Rules를 백업하세요. 특히 관리자 UID 치환을 빠뜨리면 관리자 기능이 작동하지 않습니다.

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#02030a">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ASGARD | Minecraft CIV Project">
-  <meta property="og:description" content="정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳">
+  <meta property="og:description" content="정해진 길은 없어요. 당신의 선택이 곧 역사가 되는 곳, 함께 만들어 볼까요~?">
   <!-- 배포 후 og:image 는 https://아이디.github.io/저장소/assets/server.jpg 처럼 전체 주소로 바꿔 주세요. -->
   <meta property="og:image" content="assets/server.jpg">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -37,7 +37,7 @@
       <a href="#map">세계 지도</a>
       <a href="#plaza">외교 광장</a>
       <a href="#community">친구·음성채팅</a>
-      <a href="#bug-report">버그 제보</a>
+      <a href="#feedback">피드백 광장</a>
       <a href="#faq">FAQ·설치 점검</a>
       <a href="#team">운영진</a>
     </nav>
@@ -84,7 +84,7 @@
         <div class="core">
           <span class="core-kicker">ASGARD SERVER</span>
           <h1 class="core-title">Minecraft CIV Project</h1>
-          <p class="core-sub">정해진 길은 없다. 당신의 선택이 곧 역사가 되는 곳</p>
+          <p class="core-sub">정해진 길은 없어요. 당신의 선택이 곧 역사가 되는 곳, 함께 만들어 볼까요~?</p>
         </div>
       </div>
 
@@ -93,7 +93,19 @@
       </a>
     </section>
 
-    <!-- 2. 디스코드 참가 -->
+    <!-- 2. Crafty Controller 실시간 서버 상태 -->
+    <section class="section server-status-section" id="server-status">
+      <div class="wrap">
+        <div class="server-status-card">
+          <div class="server-status-copy"><span class="label">ASGARD LIVE SERVER MONITOR</span><h2>지금 서버가 열려 있을까요? ✨</h2><p id="serverStatusHint">서버의 현재 상태를 확인하고 있어요.</p></div>
+          <div class="server-status-data" id="serverStatusPanel" data-state="loading" aria-live="polite">
+            <span class="server-status-dot"></span><strong id="serverStatusValue">연결 확인 중</strong><span id="serverPlayers">접속자 정보 대기 중</span><small id="serverStatusUpdated">잠시만 기다려 주세요.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 디스코드 참가 -->
     <section class="section discord" id="discord">
       <div class="wrap">
         <h2>ASGARD에 합류하세요</h2>
@@ -130,7 +142,7 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="label">ASGARD CINEMATIC</span>
-          <h2>서버 트레일러</h2>
+          <h2>ASGARD 트레일러</h2>
           <p>ASGARD의 세계와 문명을 영상으로 만나보세요.</p>
         </div>
         <div class="trailer-frame" id="trailerFrame" aria-label="ASGARD 공식 트레일러">
@@ -353,7 +365,7 @@
             <button class="btn btn-primary" id="chatSend" type="submit">보내기</button>
           </form>
           <div class="pixel-emoji-picker" id="chatEmojiPicker" hidden aria-label="마인크래프트풍 이모티콘">
-            <button type="button" data-emoji=":sword:" title="검">⚔</button><button type="button" data-emoji=":shield:" title="방패">▣</button><button type="button" data-emoji=":pickaxe:" title="곡괭이">⛏</button><button type="button" data-emoji=":axe:" title="도끼">🪓</button><button type="button" data-emoji=":diamond:" title="다이아몬드">◆</button><button type="button" data-emoji=":brick:" title="벽돌">▦</button><button type="button" data-emoji=":fire:" title="불꽃">♨</button><button type="button" data-emoji=":potion:" title="물약">⚗</button><button type="button" data-emoji=":scroll:" title="두루마리">▤</button><button type="button" data-emoji=":castle:" title="성">♜</button><button type="button" data-emoji=":tree:" title="나무">♣</button><button type="button" data-emoji=":smile:" title="웃음">☺</button><button type="button" data-emoji=":laugh:" title="웃음">☻</button><button type="button" data-emoji=":heart:" title="하트">♥</button>
+            <button type="button" data-emoji=":sword:" title="검">⚔</button><button type="button" data-emoji=":shield:" title="방패">▣</button><button type="button" data-emoji=":pickaxe:" title="곡괭이">⛏</button><button type="button" data-emoji=":axe:" title="도끼">🪓</button><button type="button" data-emoji=":diamond:" title="다이아몬드">◆</button><button type="button" data-emoji=":brick:" title="벽돌">▦</button><button type="button" data-emoji=":fire:" title="불꽃">♨</button><button type="button" data-emoji=":potion:" title="물약">⚗</button><button type="button" data-emoji=":scroll:" title="두루마리">▤</button><button type="button" data-emoji=":castle:" title="성">♜</button><button type="button" data-emoji=":tree:" title="나무">♣</button><button type="button" data-emoji=":smile:" title="웃음">☺</button><button type="button" data-emoji=":laugh:" title="웃음">☻</button><button type="button" data-emoji=":heart:" title="하트">♥</button><button type="button" data-emoji=":gold:" title="금">✦</button><button type="button" data-emoji=":emerald:" title="에메랄드">◆</button><button type="button" data-emoji=":redstone:" title="레드스톤">●</button><button type="button" data-emoji=":torch:" title="횃불">♨</button><button type="button" data-emoji=":cake:" title="케이크">▰</button><button type="button" data-emoji=":book:" title="책">▤</button><button type="button" data-emoji=":crown:" title="왕관">♛</button><button type="button" data-emoji=":villager:" title="주민">☻</button><button type="button" data-emoji=":creeper:" title="크리퍼">☻</button><button type="button" data-emoji=":wolf:" title="늑대">🐺</button>
           </div>
         </div>
         <p class="fine" id="chatNote"></p>
@@ -465,6 +477,22 @@
     </section>
 
 
+    <!-- ASGARD 의견 광장 -->
+    <section class="section feedback-section" id="feedback">
+      <div class="wrap">
+        <div class="sec-head"><span class="label">YOUR VOICE BUILDS ASGARD</span><h2>피드백 광장 💌</h2><p>불편한 점도, 새로운 아이디어도 편하게 들려주세요. 여러분의 의견이 다음 업데이트의 시작이에요!</p></div>
+        <div class="feedback-card">
+          <form id="feedbackForm" class="feedback-form">
+            <label>어떤 의견인가요?<select id="feedbackCategory" required><option value="아이디어">새로운 아이디어</option><option value="사이트 개선">사이트 개선</option><option value="서버 운영">서버 운영</option><option value="칭찬 및 응원">칭찬 및 응원</option><option value="기타">기타</option></select></label>
+            <label>닉네임 (선택)<input id="feedbackName" maxlength="16" placeholder="어떻게 불러드릴까요?"></label>
+            <label>들려주실 이야기<textarea id="feedbackText" maxlength="1500" rows="5" placeholder="ASGARD가 더 멋진 세계가 될 수 있도록 의견을 들려주세요! (10자 이상)" required></textarea></label>
+            <div class="feedback-bottom"><small>개인정보나 비밀번호는 적지 말아 주세요.</small><button class="btn btn-primary" type="submit">의견 보내기 ✨</button></div>
+            <p id="feedbackStatus" class="feedback-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- 9. 자주 묻는 질문 및 개인 설치 체크리스트 -->
     <section class="section faq-section" id="faq">
       <div class="wrap">
@@ -544,15 +572,51 @@
         </div>
       </div>
     </section>
+
+    <!-- ASGARD 선언문: 페이지 하단에서 천천히 등장 -->
+    <section class="section manifesto-section" id="manifesto">
+      <div class="wrap manifesto-wrap">
+        <span class="label">MINECRAFT CIV PROJECT · ASGARD</span>
+        <p class="manifesto-kicker">A WORLD BUILT BY ITS PEOPLE</p>
+        <h2>Minecraft CIV Project “ASGARD”에 오신 걸 환영합니다.</h2>
+        <div class="manifesto-lines">
+          <p>아스가르드에 탄생한 인류는 <strong>“창조자”</strong>입니다.</p>
+          <p>직접 역사를 쓰고, 가치를 만들어내며, 끊임없이 발전합니다.</p>
+          <p><strong>ASGARD</strong>는 상상력의 세계입니다.</p>
+          <p>당신의 상상력과 가능성을 마음껏 보여주세요.</p>
+        </div>
+        <div class="manifesto-rule"></div>
+        <p class="manifesto-small">비영리로 시작된 “문명” 프로젝트로서, 오직 열망과 집념을 가지고 운영되는 서버입니다.</p>
+        <p class="manifesto-final">상상력과 무한한 가능성을 품은 세계,<br><strong>ASGARD CIV Project place 3.</strong></p>
+      </div>
+    </section>
+    <section class="formal-steve-section" aria-label="정장을 입은 아스가르드 안내자">
+      <div class="formal-steve" aria-hidden="true">
+        <svg viewBox="0 0 96 150" shape-rendering="crispEdges">
+          <rect x="24" y="4" width="48" height="42" fill="#b9784d"/><rect x="24" y="0" width="48" height="9" fill="#6d4934"/><rect x="18" y="10" width="8" height="27" fill="#6d4934"/><rect x="70" y="10" width="8" height="27" fill="#6d4934"/>
+          <rect x="33" y="19" width="8" height="8" fill="#fff"/><rect x="55" y="19" width="8" height="8" fill="#fff"/><rect x="36" y="21" width="4" height="5" fill="#3b8bd9"/><rect x="56" y="21" width="4" height="5" fill="#3b8bd9"/><rect x="42" y="34" width="12" height="4" fill="#59392d"/>
+          <rect x="21" y="48" width="54" height="48" fill="#18253b"/><path d="M21 48h54L63 96H33z" fill="#243c5e"/><path d="M42 48h12l-4 17h-4z" fill="#f4f0e8"/><path d="M46 65h5l-2 17-3-4z" fill="#b93648"/><rect x="44" y="82" width="8" height="5" fill="#d7b16b"/>
+          <rect x="7" y="51" width="14" height="42" fill="#b9784d"/><rect x="75" y="51" width="14" height="42" fill="#b9784d"/><rect x="7" y="91" width="14" height="8" fill="#172238"/><rect x="75" y="91" width="14" height="8" fill="#172238"/>
+          <rect x="28" y="96" width="18" height="42" fill="#263d5b"/><rect x="50" y="96" width="18" height="42" fill="#263d5b"/><rect x="26" y="137" width="22" height="10" fill="#171b25"/><rect x="48" y="137" width="22" height="10" fill="#171b25"/>
+        </svg>
+        <span>ASGARD 안내자</span>
+      </div>
+      <p>오늘도 멋진 역사를 만들어 볼까요? <span aria-hidden="true">✦</span></p>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="wrap footer-inner">
       <img class="footer-logo" src="assets/favicon.png" width="34" height="34" alt="ASGARD 서버 로고">
       <p><strong>ASGARD</strong> Minecraft CIV Project</p>
-      <p class="fine">FINAL BUILD · 2026.12 · 이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
+      <p class="fine">V12 · 2026.12 · 이 사이트는 팬 서버 홍보 페이지이며 Mojang Studios 및 Microsoft와 관련이 없습니다. Minecraft는 Mojang Studios의 상표입니다.</p>
     </div>
   </footer>
+
+  <div class="steve-pop" id="stevePop" aria-hidden="true">
+    <div class="steve-pop-art"><svg viewBox="0 0 64 88" shape-rendering="crispEdges"><rect x="14" y="2" width="36" height="34" fill="#bd8055"/><rect x="14" y="0" width="36" height="8" fill="#6d4934"/><rect x="9" y="8" width="6" height="23" fill="#6d4934"/><rect x="49" y="8" width="6" height="23" fill="#6d4934"/><rect x="20" y="16" width="7" height="7" fill="#fff"/><rect x="37" y="16" width="7" height="7" fill="#fff"/><rect x="22" y="18" width="4" height="5" fill="#3885ce"/><rect x="38" y="18" width="4" height="5" fill="#3885ce"/><rect x="27" y="29" width="12" height="3" fill="#58382c"/><rect x="13" y="38" width="38" height="30" fill="#2876b9"/><rect x="3" y="39" width="10" height="28" fill="#bd8055"/><rect x="51" y="39" width="10" height="28" fill="#bd8055"/><rect x="16" y="68" width="14" height="18" fill="#405c9b"/><rect x="34" y="68" width="14" height="18" fill="#405c9b"/><rect x="14" y="83" width="17" height="5" fill="#252a35"/><rect x="33" y="83" width="17" height="5" fill="#252a35"/></svg></div>
+    <span>안녕하세요! 👋</span>
+  </div>
 
   <div class="admin-modal" id="adminModal" hidden>
     <div class="admin-backdrop" data-admin-close></div>
@@ -586,13 +650,28 @@
         </section>
 
         <section class="admin-block">
-          <div class="admin-block-title"><span>02</span><div><h3>국가 데이터베이스</h3><p>국가명, 성향 키워드, 국가 소개를 편집하세요.</p></div></div>
+          <div class="admin-block-title"><span>02</span><div><h3>Crafty Controller 서버 관제</h3><p>게임 서버 실행 상태와 접속 인원을 확인해요. API 키는 사이트에 저장하지 않아요.</p></div></div>
+          <div class="admin-crafty-status" id="adminCraftyStatus"><strong>서버 상태를 확인하려면 중계 API를 연결해 주세요.</strong><small>js/config.js의 craftyStatusUrl을 설정하면 자동으로 조회해요.</small></div>
+          <button class="btn btn-sm" id="refreshCraftyStatus" type="button">상태 새로고침</button>
+        </section>
+        <section class="admin-block">
+          <div class="admin-block-title"><span>03</span><div><h3>사이트 공개 및 접근 권한</h3><p>공개, 관리자 전용, 화이트리스트 모드를 선택할 수 있어요.</p></div></div>
+          <label class="admin-access-mode">사이트 공개 범위<select id="adminAccessMode"><option value="public">전체 공개</option><option value="private">비공개 (관리자만)</option><option value="whitelist">화이트리스트 사용자만</option></select></label>
+          <p class="admin-security-note">GitHub Pages는 정적 파일이 공개되는 구조예요. 이 설정은 사이트 화면 접근을 제한하며, 완전한 파일 비공개가 필요하면 Cloudflare Access 등 별도 인증 게이트를 함께 사용해 주세요.</p>
+          <div class="admin-access-grid">
+            <div><h4>화이트리스트</h4><form id="addWhitelistForm" class="admin-access-form"><input id="whitelistUid" placeholder="Firebase UID" maxlength="128" required><input id="whitelistName" placeholder="닉네임 (선택)" maxlength="24"><button class="btn btn-sm btn-primary" type="submit">허용 추가</button></form><div id="whitelistEntries" class="admin-access-list"></div></div>
+            <div><h4>블랙리스트</h4><form id="addBlacklistForm" class="admin-access-form"><input id="blacklistUid" placeholder="Firebase UID" maxlength="128" required><input id="blacklistName" placeholder="닉네임 (선택)" maxlength="24"><button class="btn btn-sm" type="submit">차단 추가</button></form><div id="blacklistEntries" class="admin-access-list"></div></div>
+          </div>
+        </section>
+
+        <section class="admin-block">
+          <div class="admin-block-title"><span>04</span><div><h3>국가 데이터베이스</h3><p>국가명, 성향 키워드, 국가 소개를 편집하세요.</p></div></div>
           <div id="countryEditor" class="country-editor"></div>
           <div class="admin-actions"><button class="btn" id="addCountry" type="button">＋ 국가 추가</button><button class="btn btn-primary" id="saveCountries" type="button">국가 목록 저장</button></div>
         </section>
 
         <section class="admin-block">
-          <div class="admin-block-title"><span>03</span><div><h3>사용자 칭호 관리</h3><p>닉네임을 검색해 Level1, Level2, Level3 칭호를 부여하거나 해제합니다.</p></div></div>
+          <div class="admin-block-title"><span>05</span><div><h3>사용자 칭호 관리</h3><p>닉네임을 검색해 Level1, Level2, Level3 칭호를 부여하거나 해제합니다.</p></div></div>
           <form id="titleSearchForm" class="admin-search-form">
             <label class="sr" for="titleSearchInput">칭호를 부여할 사용자 닉네임</label>
             <input id="titleSearchInput" type="search" maxlength="16" placeholder="사용자 닉네임 정확히 입력" required>
@@ -602,12 +681,13 @@
         </section>
 
         <section class="admin-block">
-          <div class="admin-block-title"><span>04</span><div><h3>버그 제보함</h3><p>사용자가 제출한 제보를 확인하고 처리 상태를 변경합니다.</p></div></div>
+          <div class="admin-block-title"><span>06</span><div><h3>버그 제보함</h3><p>사용자가 제출한 제보를 확인하고 처리 상태를 변경합니다.</p></div></div>
           <div id="adminBugReports" class="admin-bug-reports"><p class="admin-empty">제보를 불러오는 중입니다.</p></div>
         </section>
+        <section class="admin-block"><div class="admin-block-title"><span>06-A</span><div><h3>피드백 모아보기</h3><p>방문자가 보내준 아이디어와 응원 메시지예요.</p></div></div><div id="adminFeedbackEntries" class="admin-bug-reports"><p class="admin-empty">피드백을 불러오는 중입니다.</p></div></section>
 
         <section class="admin-block">
-          <div class="admin-block-title"><span>05</span><div><h3>공지 작성 및 관리</h3><p>새 공지를 게시하면 모든 방문자의 공지방에 실시간으로 표시됩니다.</p></div></div>
+          <div class="admin-block-title"><span>07</span><div><h3>공지 작성 및 관리</h3><p>새 공지를 게시하면 모든 방문자의 공지방에 실시간으로 표시됩니다.</p></div></div>
           <form id="adminNoticeForm" class="admin-form admin-notice-form">
             <label>공지 제목<input id="adminNoticeTitle" type="text" maxlength="80" placeholder="예: 서버 정기 점검 안내" required></label>
             <label>공지 내용<textarea id="adminNoticeContent" maxlength="1500" rows="5" placeholder="공지 내용을 입력하세요." required></textarea></label>
@@ -617,7 +697,7 @@
         </section>
 
         <section class="admin-block password-block">
-          <div class="admin-block-title"><span>06</span><div><h3>관리자 비밀번호 변경</h3><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p></div></div>
+          <div class="admin-block-title"><span>08</span><div><h3>관리자 비밀번호 변경</h3><p>현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다.</p></div></div>
           <form id="passwordForm" class="admin-form">
             <label>현재 비밀번호<input id="currentAdminPassword" type="password" autocomplete="current-password" required></label>
             <label>새 비밀번호<input id="newAdminPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8자 이상" required></label>
