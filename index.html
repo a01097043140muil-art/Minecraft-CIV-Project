@@ -4,114 +4,150 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASGARD — Minecraft CIV Project</title>
-  <link rel="stylesheet" crossorigin href="https://jsdelivr.net" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body, html {
       width: 100%; height: 100%;
       background: #05070c; color: #fff;
-      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
       overflow: hidden;
     }
 
-    /* 우측 하단 블루 광원 효과 */
+    /* 1. 가벼운 고정 블루 광원 배경 */
     .ambient-glow {
       position: fixed; inset: 0; z-index: 1; pointer-events: none;
       background:
-        radial-gradient(circle at 88% 88%, rgba(16, 82, 245, 0.85) 0%, rgba(11, 48, 165, 0.42) 32%, transparent 68%),
+        radial-gradient(circle at 88% 88%, rgba(16, 82, 245, 0.82) 0%, rgba(11, 48, 165, 0.38) 35%, transparent 68%),
         radial-gradient(circle at 15% 15%, rgba(25, 65, 180, 0.14) 0%, transparent 50%);
-      transition: transform 0.2s ease-out;
+      transform: translateZ(0);
     }
 
-    /* 1단계: 좌우 커튼 슬라이드 */
-    #intro-curtain { position: fixed; inset: 0; z-index: 20; display: flex; pointer-events: none; }
-    .curtain {
-      width: 50%; height: 100%; background: rgba(5, 7, 12, 0.96);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
-    }
-    .curtain.left { border-right: 1px solid rgba(79, 134, 255, 0.15); }
-    .curtain.right { border-left: 1px solid rgba(79, 134, 255, 0.15); }
-    #intro-curtain.open .curtain.left { transform: translateX(-100%); }
-    #intro-curtain.open .curtain.right { transform: translateX(100%); }
-
-    /* 초대형 ASGARD 로고 & 광원 스윕 */
-    .logo-stage {
-      position: fixed; inset: 0; z-index: 25; pointer-events: none;
+    /* 2. 인트로 스테이지: ASGARD 글자 자체가 왼쪽으로 슬라이드 */
+    #intro-stage {
+      position: fixed; inset: 0; z-index: 20;
       display: flex; justify-content: center; align-items: center;
-      transition: opacity 0.6s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
     }
-    #intro-curtain.open + .logo-stage { opacity: 0; transform: scale(1.2); }
 
+    #intro-stage.exit {
+      opacity: 0;
+      transform: scale3d(0.94, 0.94, 1);
+    }
+
+    .title-row {
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 5%;
+    }
+
+    /* 거대한 ASGARD 메인 타이틀 */
     .asgard-title {
-      font-size: clamp(3.6rem, 9vw, 7.2rem);
-      font-weight: 900; letter-spacing: 0.32em; padding-left: 0.32em;
-      background: linear-gradient(110deg, #b8cfff 0%, #fff 35%, #6ea4ff 50%, #fff 65%, #b8cfff 100%);
-      background-size: 220% auto;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 28px rgba(59, 130, 246, 0.75)) drop-shadow(0 0 60px rgba(14, 72, 235, 0.55));
-      animation: logoZoom 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards, sweep 2s linear infinite;
+      font-size: clamp(3.4rem, 8.5vw, 6.8rem);
+      font-weight: 900; letter-spacing: 0.28em; padding-left: 0.28em;
+      color: #ffffff; white-space: nowrap;
+      text-shadow: 0 0 26px rgba(59, 130, 246, 0.85), 0 0 56px rgba(14, 72, 235, 0.55);
+      animation: logoZoom 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
     }
-    @keyframes logoZoom {
-      0% { opacity: 0; transform: scale(1.25); letter-spacing: 0.5em; }
-      100% { opacity: 1; transform: scale(1); letter-spacing: 0.32em; }
-    }
-    @keyframes sweep { to { background-position: -200% center; } }
 
-    /* 2단계: 4분할 메인 그리드 */
+    @keyframes logoZoom {
+      0% { opacity: 0; transform: scale3d(1.22, 1.22, 1); }
+      100% { opacity: 1; transform: scale3d(1, 1, 1); }
+    }
+
+    /* ASGARD가 왼쪽으로 밀려나면서 오른쪽에 펼쳐지는 영역 */
+    .slide-side {
+      display: flex; align-items: center;
+      max-width: 0; opacity: 0; overflow: hidden;
+      will-change: max-width, opacity;
+      transition: max-width 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease 0.1s;
+    }
+
+    .title-row.slide-left .slide-side {
+      max-width: 650px;
+      opacity: 1;
+    }
+
+    .divider {
+      width: 2px; height: clamp(44px, 5.5vw, 68px);
+      margin: 0 clamp(1.2rem, 2.5vw, 2.2rem);
+      background: linear-gradient(to bottom, transparent, #6ea4ff, transparent);
+      flex-shrink: 0;
+    }
+
+    .sub-caption {
+      font-size: clamp(1.2rem, 2.4vw, 2.1rem);
+      font-weight: 700; letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.92); white-space: nowrap;
+      transform: translate3d(-24px, 0, 0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+    }
+
+    .title-row.slide-left .sub-caption {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 3. 메인 4분할 대시보드 */
     #main-grid {
       position: relative; z-index: 10; width: 100%; height: 100%;
       display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-      opacity: 0; transform: scale(0.96);
-      transition: opacity 0.9s ease 0.15s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+      opacity: 0; transform: scale3d(1.03, 1.03, 1);
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: opacity 0.75s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    #main-grid.active { opacity: 1; transform: scale(1); }
+
+    #main-grid.active {
+      opacity: 1; transform: scale3d(1, 1, 1);
+      pointer-events: auto;
+    }
 
     .card {
       position: relative; display: flex; flex-direction: column;
       justify-content: center; align-items: center;
       text-decoration: none; color: inherit;
       border: 0.5px solid rgba(255, 255, 255, 0.08);
-      overflow: hidden; cursor: pointer;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
     }
-    .card::before {
-      content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; pointer-events: none;
-      background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgba(79, 134, 255, 0.15), transparent 70%);
-    }
-    .card:hover::before { opacity: 1; }
-    .card:hover .card-title { transform: translateY(-3px); text-shadow: 0 0 18px rgba(79, 134, 255, 0.7); }
+    .card:hover { background-color: rgba(79, 134, 255, 0.06); }
+    .card:hover .card-title { transform: translateY(-2px); color: #70a5ff; }
 
     .card-title {
       display: flex; align-items: center; gap: 10px;
       font-size: clamp(1.15rem, 1.55vw, 1.4rem); font-weight: 700;
-      margin-bottom: 8px; transition: 0.25s ease; z-index: 2;
+      margin-bottom: 8px; transition: transform 0.2s ease, color 0.2s ease;
     }
-    .card-title svg { width: 20px; height: 20px; stroke: #4f86ff; filter: drop-shadow(0 0 8px rgba(79, 134, 255, 0.6)); }
-    .card-desc { font-size: clamp(0.82rem, 0.95vw, 0.92rem); color: #8a96ad; z-index: 2; }
+    .card-title svg { width: 20px; height: 20px; stroke: #4f86ff; }
+    .card-desc { font-size: clamp(0.82rem, 0.95vw, 0.92rem); color: #8a96ad; }
 
     /* 중앙 타이틀 박스 */
     .center-hub {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: linear-gradient(145deg, rgba(16, 24, 42, 0.9), rgba(9, 14, 26, 0.95));
-      border: 1px solid rgba(110, 160, 255, 0.22); border-radius: 16px;
+      background: linear-gradient(145deg, #10182b, #090e1a);
+      border: 1px solid rgba(110, 160, 255, 0.28); border-radius: 16px;
       padding: 28px 48px; text-align: center; z-index: 15; pointer-events: none;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(14, 72, 235, 0.28);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 35px rgba(14, 72, 235, 0.25);
     }
     .hub-tag { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.24em; color: #4f86ff; margin-bottom: 8px; }
     .hub-title { font-size: clamp(1.4rem, 2.1vw, 1.85rem); font-weight: 800; margin-bottom: 8px; white-space: nowrap; }
     .hub-sub { font-size: 0.84rem; color: #8a96ad; white-space: nowrap; }
 
-    /* 복사 알림 토스트 */
     #toast {
       position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
-      background: rgba(12, 20, 38, 0.95); border: 1px solid #4f86ff;
+      background: #0c1426; border: 1px solid #4f86ff;
       padding: 12px 26px; border-radius: 999px; font-size: 0.9rem;
-      opacity: 0; pointer-events: none; transition: 0.3s ease; z-index: 30;
+      opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 30;
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 768px) {
+      .title-row { flex-direction: column; }
+      .slide-side { max-height: 0; max-width: 100%; transition: max-height 0.7s ease, opacity 0.5s ease; }
+      .title-row.slide-left .slide-side { max-height: 100px; max-width: 100%; }
+      .divider { width: 60px; height: 2px; margin: 0.8rem auto; background: linear-gradient(90deg, transparent, #6ea4ff, transparent); }
+      .sub-caption { transform: translate3d(0, -12px, 0); }
       #main-grid { grid-template-columns: 1fr; grid-template-rows: repeat(4, 1fr); }
       .center-hub { padding: 20px 24px; width: 86%; }
       .hub-sub { white-space: normal; }
@@ -121,14 +157,18 @@
 <body>
   <div class="ambient-glow"></div>
 
-  <div id="intro-curtain">
-    <div class="curtain left"></div>
-    <div class="curtain right"></div>
-  </div>
-  <div class="logo-stage">
-    <div class="asgard-title">ASGARD</div>
+  <!-- 1단계: ASGARD 글자 자체가 왼쪽으로 슬라이드되는 인트로 -->
+  <div id="intro-stage">
+    <div class="title-row" id="titleRow">
+      <h1 class="asgard-title">ASGARD</h1>
+      <div class="slide-side">
+        <div class="divider"></div>
+        <div class="sub-caption">MINECRAFT CIV PROJECT</div>
+      </div>
+    </div>
   </div>
 
+  <!-- 2단계: 4분할 메인 화면 -->
   <main id="main-grid">
     <a href="#join" class="card" onclick="copyIP(event)">
       <div class="card-title">
@@ -172,19 +212,22 @@
   <div id="toast">서버 주소가 복사되었습니다!</div>
 
   <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => {
-        document.getElementById('intro-curtain').classList.add('open');
-        document.getElementById('main-grid').classList.add('active');
-      }, 1700);
-    });
+    requestAnimationFrame(() => {
+      const titleRow = document.getElementById('titleRow');
+      const introStage = document.getElementById('intro-stage');
+      const mainGrid = document.getElementById('main-grid');
 
-    document.querySelectorAll('.card').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--x', `${e.clientX - r.left}px`);
-        card.style.setProperty('--y', `${e.clientY - r.top}px`);
-      });
+      // 1단계: 0.9초 뒤 ASGARD 글자 자체가 왼쪽으로 스르륵 슬라이드되며 부제 등장
+      setTimeout(() => {
+        titleRow.classList.add('slide-left');
+      }, 900);
+
+      // 2단계: 2.3초 뒤 인트로가 부드럽게 사라지며 4분할 메인 화면 오픈
+      setTimeout(() => {
+        introStage.classList.add('exit');
+        mainGrid.classList.add('active');
+        setTimeout(() => { introStage.style.display = 'none'; }, 750);
+      }, 2300);
     });
 
     function copyIP(e) {
