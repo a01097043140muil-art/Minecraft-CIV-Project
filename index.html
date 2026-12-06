@@ -6,18 +6,18 @@
   <title>ASGARD — Minecraft CIV Project</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@200;300;400;500;600&family=Noto+Sans+KR:wght@200;300;400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-black: #020308;
-      --blue-deep: #031542;
-      --blue-royal: #05359e;
-      --blue-glow: #0b5cff;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --glass-bg: rgba(10, 18, 38, 0.45);
-      --glass-border: rgba(96, 165, 250, 0.18);
-      --accent-cyan: #60a5fa;
+      --bg-void: #020307;
+      --blue-core: #0a4dff;
+      --blue-deep: #041d66;
+      --cyan-glow: #38bdf8;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(226, 232, 240, 0.68);
+      --text-dim: rgba(148, 163, 184, 0.48);
+      --hairline: rgba(255, 255, 255, 0.09);
+      --hairline-blue: rgba(96, 165, 250, 0.35);
     }
 
     * {
@@ -28,10 +28,178 @@
 
     html {
       scroll-behavior: smooth;
-      background-color: var(--bg-black);
-      color: var(--text-main);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
       font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      min-height: 100vh
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--bg-void);
+      position: relative;
+    }
+
+    /* 1. 유동적으로 살아 움직이는 오로라 빛 배경 */
+    .fluid-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      overflow: hidden;
+      background: #020307;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      will-change: transform;
+      mix-blend-mode: screen;
+    }
+
+    .orb-1 {
+      width: 68vw;
+      height: 68vw;
+      right: -12vw;
+      bottom: -18vw;
+      background: radial-gradient(circle, rgba(12, 88, 255, 0.85) 0%, rgba(5, 42, 145, 0.45) 48%, transparent 72%);
+      animation: floatOne 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 52vw;
+      height: 52vw;
+      right: 14vw;
+      bottom: 8vh;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, rgba(14, 78, 235, 0.25) 45%, transparent 70%);
+      animation: floatTwo 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 45vw;
+      height: 45vw;
+      left: 15vw;
+      bottom: -25vh;
+      background: radial-gradient(circle, rgba(16, 68, 212, 0.4) 0%, transparent 70%);
+      animation: floatThree 24s ease-in-out infinite alternate;
+    }
+
+    /* 마우스 커서를 따라 은은하게 반응하는 빛 */
+    .cursor-aura {
+      position: fixed;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, transparent 70%);
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: -2;
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1), top 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* 업로드된 원본 배경 이미지와의 자연스러운 블렌딩 */
+    .source-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: url('./artistic-blurry-colorful-wallpaper-background (1).jpg');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.45;
+      mix-blend-mode: lighten;
+      pointer-events: none;
+    }
+
+    /* 초미세 필름 그레인 */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.03;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    @keyframes floatOne {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-6vw, -5vh) scale(1.08); }
+      100% { transform: translate(3vw, -10vh) scale(0.96); }
+    }
+
+    @keyframes floatTwo {
+      0% { transform: translate(0, 0) scale(0.95); }
+      50% { transform: translate(5vw, -8vh) scale(1.1); }
+      100% { transform: translate(-8vw, 4vh) scale(1); }
+    }
+
+    @keyframes floatThree {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(12vw, -12vh) scale(1.15); }
+    }
+
+    /* 2. 미니멀 플로팅 헤더 */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: 1.75rem 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    header.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .logo-mark {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-menu a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .nav-menu a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0;
+      height: 1px;
+      background: #60a5fa;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-menu a:hover {
+      color: #fff;
+    }
+
+    .nav-menu a:hover::after {
+      width: 10
