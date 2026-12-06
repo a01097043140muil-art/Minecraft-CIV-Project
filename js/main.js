@@ -7,7 +7,7 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* 1) 인트로: ASGARD가 떠오른 뒤 흐려지며 4분할 허브로 전환 */
-  var INTRO_HOLD = 2200;
+  var INTRO_HOLD = 1700;
   if (reduceMotion) {
     root.classList.add('is-ready', 'is-revealed');
   } else {
@@ -79,112 +79,7 @@
     mapFrame.appendChild(iframe);
   }
 
-  /* 5) 스크롤 진입: 섹션 콘텐츠가 부드럽게 올라오며 등장 */
-  var revealTargets = document.querySelectorAll(
-    '.section .sec-head, .discord .wrap > h2, .discord .wrap > .lead, .discord .wrap > .btn, .addr-block, .shot, .step, .note, .map-frame, .country-section, .chat, .team, .footer-inner'
-  );
-  revealTargets.forEach(function (el, index) {
-    el.classList.add('reveal');
-    el.style.setProperty('--reveal-delay', (index % 4 * 75) + 'ms');
-  });
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    var revealObserver = new IntersectionObserver(function (entries, observer) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -55px 0px' });
-    revealTargets.forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    revealTargets.forEach(function (el) { el.classList.add('is-visible'); });
-  }
-
-  /* 6) 푸른 불꽃 입자: 가벼운 캔버스 애니메이션 */
-  var canvas = document.getElementById('emberCanvas');
-  if (canvas && !reduceMotion) {
-    var ctx = canvas.getContext('2d');
-    var particles = [];
-    var width = 0, height = 0, dpr = 1;
-    function resizeCanvas() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.8);
-      width = window.innerWidth; height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var amount = Math.max(34, Math.min(78, Math.round(width * height / 24500)));
-      particles = Array.from({ length: amount }, function () {
-        return { x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - .5) * .34, vy: -.18 - Math.random() * .55, r: .7 + Math.random() * 1.65, phase: Math.random() * Math.PI * 2, life: Math.random() };
-      });
-    }
-    function drawEmbers() {
-      ctx.clearRect(0, 0, width, height);
-      particles.forEach(function (p) {
-        p.phase += .018;
-        p.x += p.vx + Math.sin(p.phase) * .16;
-        p.y += p.vy;
-        p.life += .0018;
-        if (p.y < -12 || p.x < -15 || p.x > width + 15 || p.life > 1.7) {
-          p.x = Math.random() * width; p.y = height + 8 + Math.random() * 35; p.life = 0; p.vy = -.18 - Math.random() * .55;
-        }
-        var alpha = .26 + (Math.sin(p.phase * 1.7) + 1) * .2;
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.shadowBlur = 13;
-        ctx.shadowColor = 'rgba(55,145,255,.95)';
-        ctx.fillStyle = '#83c4ff';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        ctx.globalAlpha = alpha * .48;
-        ctx.strokeStyle = 'rgba(91,169,255,.75)';
-        ctx.lineWidth = p.r * .8;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y + 2); ctx.lineTo(p.x - p.vx * 11, p.y + 7); ctx.stroke();
-        ctx.restore();
-      });
-      requestAnimationFrame(drawEmbers);
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas, { passive: true });
-    drawEmbers();
-  }
-
-  /* 7) 마인크래프트풍 UI 효과음: 짧은 합성 클릭음 */
-  var audioContext = null;
-  function playBlockClick() {
-    try {
-      var AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      audioContext = audioContext || new AudioCtx();
-      if (audioContext.state === 'suspended') audioContext.resume();
-      var now = audioContext.currentTime;
-      var osc = audioContext.createOscillator();
-      var gain = audioContext.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(620, now);
-      osc.frequency.exponentialRampToValueAtTime(390, now + .065);
-      gain.gain.setValueAtTime(.0001, now);
-      gain.gain.exponentialRampToValueAtTime(.055, now + .008);
-      gain.gain.exponentialRampToValueAtTime(.0001, now + .085);
-      osc.connect(gain); gain.connect(audioContext.destination);
-      osc.start(now); osc.stop(now + .09);
-      var tick = audioContext.createOscillator();
-      var tickGain = audioContext.createGain();
-      tick.type = 'square';
-      tick.frequency.setValueAtTime(1180, now + .012);
-      tick.frequency.exponentialRampToValueAtTime(760, now + .038);
-      tickGain.gain.setValueAtTime(.0001, now);
-      tickGain.gain.exponentialRampToValueAtTime(.012, now + .014);
-      tickGain.gain.exponentialRampToValueAtTime(.0001, now + .045);
-      tick.connect(tickGain); tickGain.connect(audioContext.destination);
-      tick.start(now); tick.stop(now + .05);
-    } catch (_) { /* 오디오를 지원하지 않는 환경은 무음으로 진행 */ }
-  }
-  document.addEventListener('click', function (event) {
-    var target = event.target.closest('button, .panel, .nav a, .scroll-hint, .admin-close, .country-remove');
-    if (target && !target.disabled) playBlockClick();
-  }, true);
-
-  /* 8) 채팅: 화면 근처에 오면 모듈을 불러와 연결 */
+  /* 5) 채팅: 화면 근처에 오면 모듈을 불러와 연결 */
   var plaza = document.getElementById('plaza');
   var chatLoaded = false;
   function loadChat() {

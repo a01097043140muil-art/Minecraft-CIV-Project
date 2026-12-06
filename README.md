@@ -1,62 +1,44 @@
 # ASGARD · Minecraft CIV Project 사이트
 
-GitHub Pages에 그대로 올리면 동작하는 정적 사이트예요. 별도 빌드 도구는 필요하지 않습니다.
+GitHub Pages에 그대로 올리면 동작하는 정적 사이트예요. (빌드 도구 필요 없음)
 
-```text
-index.html        페이지 본문과 관리자 창
-css/style.css     디자인, 인트로/스크롤 애니메이션
-js/config.js      Firebase 연결값과 기본 모드팩 주소
-js/main.js        인트로, 스크롤, 입자, 효과음, 주소 복사
-js/admin.js       관리자 로그인, 국가/사이트 설정 관리
+```
+index.html        페이지 본문
+css/style.css     디자인
+js/config.js      지도 · 채팅 설정 (여기만 수정)
+js/main.js        인트로 시퀀스, 내비게이션, 주소 복사
 js/chat.js        외교 광장 채팅
 assets/           배경(bg.jpg), 서버 사진(server.jpg), 파비콘
 ```
 
 ## GitHub Pages 배포
 
-1. GitHub에서 저장소를 만들고 이 폴더 안의 파일과 폴더를 전부 저장소 최상위에 올려요. `index.html`이 저장소 맨 위에 있어야 합니다.
-2. 저장소 **Settings → Pages**에서 Source를 `Deploy from a branch`, Branch를 `main` / `(root)`로 설정해요.
-3. 배포가 끝나면 `https://아이디.github.io/저장소이름/`에서 열립니다.
-4. 디스코드 링크 미리보기를 바꾸려면 `index.html`의 `og:image`를 사이트 전체 주소로 수정하면 돼요.
+1. GitHub에서 새 저장소를 만들고 이 폴더의 파일을 전부 올려요. (`index.html`이 저장소 맨 위에 있어야 해요)
+2. 저장소 **Settings → Pages**에서 Source를 `Deploy from a branch`, Branch를 `main` / `(root)`로 저장해요.
+3. 1~2분 뒤 `https://아이디.github.io/저장소이름/`에서 열려요.
+4. `index.html`의 `og:image`를 `https://아이디.github.io/저장소이름/assets/server.jpg`처럼 전체 주소로 바꾸면 디스코드 링크 미리보기에 서버 사진이 나와요.
 
 ## 자주 바꾸는 곳
 
 | 바꾸고 싶은 것 | 위치 |
 | --- | --- |
-| 서버 주소 | `index.html`에서 `chords-trainer.tun.ply.gg` 검색 |
+| 서버 주소 | `index.html`에서 `chords-trainer.tun.ply.gg` 검색 (2곳) |
 | 디스코드 초대 링크 | `index.html`에서 `discord.gg/5cCmmJNDmy` 검색 |
-| 기본 모드팩 다운로드 주소 | `js/config.js`의 `modpackUrl` |
-| 실시간 지도 기본 주소 | `js/config.js`의 `mapUrl` |
-| NeoForge 버전 표기 | `index.html`의 `class="mcv"` |
-| 인트로 유지 시간 | `js/main.js`의 `INTRO_HOLD` |
+| 모드 다운로드 링크 | `index.html`의 `drive.google.com` 링크 |
+| NeoForge 버전 표기 | `index.html`의 `class="mcv"` (현재 1.21.1) |
+| 실시간 지도 | `js/config.js`의 `mapUrl`에 BlueMap/Dynmap 주소 (https) |
+| 인트로 길이 | `js/main.js`의 `INTRO_HOLD` (밀리초) |
 
-## 관리자 메뉴 연결 (필수 설정)
+## 실시간 채팅 연결 (Firebase, 무료)
 
-관리자 메뉴는 **Firebase Authentication 이메일/비밀번호 로그인**과 **Realtime Database 보안 규칙**을 사용합니다. 관리자 비밀번호를 HTML이나 JavaScript에 적어두지 않습니다. 비밀번호 변경도 Firebase 계정에 실제로 반영됩니다.
+GitHub Pages는 서버가 없어서 모든 방문자가 함께 쓰는 채팅은 외부 DB가 필요해요.
+연결 전에는 "이 기기 전용" 모드로 동작하니 사이트는 먼저 올려도 괜찮아요.
 
-### 1. Firebase 프로젝트 준비
-
-1. [Firebase Console](https://console.firebase.google.com/)에서 프로젝트를 만들거나 기존 채팅 프로젝트를 사용해요.
-2. **Build → Authentication → Sign-in method**에서 `Email/Password` 로그인을 활성화해요. 이메일 링크 방식이 아닌 일반 이메일/비밀번호 항목을 켜면 됩니다.
-3. Authentication의 **Users** 탭에서 서버장 본인의 관리자 계정을 직접 추가해요. 공개 회원가입은 사이트에 제공하지 않습니다.
-4. **Build → Realtime Database**에서 데이터베이스를 만들어요. 기존 채팅이 연결되어 있다면 같은 데이터베이스를 사용해도 됩니다.
-5. Realtime Database의 **데이터** 탭 또는 화면 상단에서 `databaseURL`을 확인해요.
-
-### 2. 웹 앱 설정값 넣기
-
-1. Firebase 프로젝트 설정(톱니바퀴) → **프로젝트 설정 → 일반 → 내 앱**에서 웹 앱(</>)을 추가해요.
-2. 표시되는 `firebaseConfig` 값을 `js/config.js`의 `firebase` 항목에 복사해요.
-3. `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`가 모두 실제 값인지 확인해요. `YOUR_` 문구가 남아 있으면 연결되지 않습니다.
-
-Firebase 웹 설정의 `apiKey`는 브라우저에서 사용하는 공개 식별값입니다. 관리자 비밀번호나 서비스 계정 비밀키를 이 파일에 넣으면 안 됩니다. 실제 쓰기 권한은 아래 데이터베이스 규칙이 제한합니다.
-
-### 3. 서버장 UID로 저장 권한 잠그기
-
-1. Firebase Console → Authentication → Users에서 방금 만든 서버장 계정의 **UID**를 복사해요.
-2. Realtime Database → **규칙** 탭에서 아래 규칙을 사용해요.
-3. `REPLACE_WITH_ADMIN_UID`를 복사한 UID로 바꾸고 **게시**를 누릅니다.
-
-아래 예시는 기존 외교 광장 채팅 규칙과 관리자 설정 규칙을 함께 포함합니다.
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들어요.
+2. **Build → Realtime Database → 데이터베이스 만들기**를 눌러요. (잠금 모드로 시작)
+3. **규칙** 탭에 아래 내용을 붙여넣고 게시해요.
+4. **프로젝트 설정 → 일반 → 내 앱 → 웹 앱(</>)** 을 추가하고, 나오는 설정값을 `js/config.js`의 `firebase`에 넣어요. `databaseURL`은 Realtime Database 화면 상단 주소를 그대로 써요.
+5. 다시 올리면 모든 방문자가 같은 채팅방을 봐요.
 
 ```json
 {
@@ -66,38 +48,14 @@ Firebase 웹 설정의 `apiKey`는 브라우저에서 사용하는 공개 식별
       "$id": {
         ".write": "!data.exists() && newData.exists()",
         ".validate": "newData.hasChildren(['name','text','ts']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('ts').val() == now",
-        "name": {},
-        "text": {},
-        "ts": {},
+        "name": {}, "text": {}, "ts": {},
         "$other": { ".validate": false }
       }
-    },
-    "publicSite": {
-      ".read": true,
-      ".write": "auth != null && auth.uid == 'REPLACE_WITH_ADMIN_UID'"
     }
   }
 }
 ```
 
-`publicSite` 데이터는 사이트 방문자에게 읽기만 허용되고, 쓰기는 지정한 UID로 로그인한 관리자에게만 허용됩니다. UID를 정확히 바꾸지 않거나 규칙을 게시하지 않으면 관리자 저장 기능이 거부됩니다. 다른 사람에게 관리자 계정 비밀번호를 알려주지 마세요.
-
-### 4. 관리자 메뉴 사용
-
-사이트 상단 **관리자** 버튼을 누르고 Firebase에서 만든 이메일/비밀번호로 로그인합니다.
-
-- **사이트 설정:** BlueMap/Dynmap 등 HTTPS 지도 주소와 모드팩 다운로드 주소를 수정하고 저장합니다.
-- **국가 데이터베이스:** 국가를 추가/삭제하고 국가명, 쉼표로 구분한 성향 키워드, 짧은 국가 소개를 편집합니다. 저장 후 방문자 화면의 국가 목록에도 반영됩니다.
-- **관리자 비밀번호 변경:** 현재 비밀번호를 확인한 뒤 새 비밀번호를 설정합니다. 새 비밀번호는 8자 이상이어야 합니다.
-
-데이터는 Firebase에 저장되므로 같은 사이트에 접속하는 다른 사람에게도 동일하게 보입니다. Firebase 연결 전에는 사이트의 기본 지도/모드팩 주소가 보이며, 관리자 저장은 작동하지 않습니다.
-
-## 실시간 채팅만 연결하고 싶다면
-
-위 Firebase 연결 과정을 완료하고 `js/config.js`에 같은 Firebase 웹 설정값을 넣으면 외교 광장도 실시간으로 연결됩니다. 관리자 설정 데이터와 채팅 메시지는 서로 다른 경로(`publicSite`, `messages`)에 저장됩니다.
-
-채팅은 로그인 없이 누구나 쓸 수 있는 구조예요. 위 규칙은 메시지 수정/삭제를 막고 글자 수를 제한하지만, 도배를 자동으로 차단하지는 않습니다. 도배가 많아지면 App Check나 별도 인증/속도 제한을 추가하세요.
-
-## 보안 안내
-
-GitHub Pages는 서버 코드를 실행하지 않는 정적 호스팅입니다. 이 사이트는 Firebase Authentication과 Realtime Database 규칙을 통해 관리자 저장을 보호합니다. **Firebase를 연결하지 않고 브라우저 안에 비밀번호만 설정하는 방식은 안전한 관리자 인증이 아니므로 사용하지 않습니다.** Firebase 보안 규칙을 위 예시대로 게시하고, `publicSite` 쓰기 권한이 서버장 UID 하나로 제한되어 있는지 꼭 확인해 주세요.
+- 이 규칙은 글자 수 제한과 수정·삭제 금지만 막아 줘요. 로그인 없이 누구나 쓸 수 있으니, 도배나 욕설은 Firebase 콘솔의 `messages`에서 직접 지워 주세요.
+- 도배가 심해지면 Firebase **App Check**를 켜거나 디스코드 로그인 같은 인증을 붙이는 걸 추천해요.
+- `apiKey`는 공개되어도 되는 값이에요. 보안은 위 규칙이 담당해요.
