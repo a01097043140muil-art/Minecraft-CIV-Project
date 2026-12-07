@@ -81,7 +81,7 @@ function flash(msg) {
   noteTimer = setTimeout(() => note(baseNote), 3000);
 }
 
-function render({ name, text, ts }) {
+function render({ name, text, ts, uid, editedAt }, messageId = null) {
   const empty = logEl.querySelector('.chat-empty');
   if (empty) empty.remove();
 
@@ -89,7 +89,7 @@ function render({ name, text, ts }) {
   const date = new Date(typeof ts === 'number' ? ts : Date.now());
 
   const li = document.createElement('li');
-  li.className = 'msg';
+  li.className = 'msg'; if (messageId) li.dataset.messageId = messageId;
   const head = document.createElement('div');
   head.className = 'msg-head';
   const who = document.createElement('strong');
@@ -106,6 +106,23 @@ function render({ name, text, ts }) {
     else body.append(document.createTextNode(part));
   });
   li.append(head, body);
+  if (editedAt) { const edited = document.createElement('span'); edited.className = 'msg-edited'; edited.textContent = '수정됨'; when.after(edited); }
+  if (messageId && currentUser && (uid === currentUser.uid || currentUser.uid === (CFG.adminUid || ''))) {
+    const actions = document.createElement('div'); actions.className = 'msg-actions';
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'msg-action'; edit.textContent = '수정';
+    edit.addEventListener('click', () => {
+      if (li.querySelector('.msg-edit-input')) return;
+      const editor = document.createElement('form'); editor.className = 'msg-edit-form';
+      const input = document.createElement('input'); input.className = 'msg-edit-input'; input.maxLength = MAX_TEXT; input.value = safeText; input.setAttribute('aria-label','메시지 수정');
+      const save = document.createElement('button'); save.type='submit'; save.className='msg-action'; save.textContent='저장';
+      const cancel = document.createElement('button'); cancel.type='button'; cancel.className='msg-action'; cancel.textContent='취소'; cancel.addEventListener('click',()=>editor.remove());
+      editor.append(input,save,cancel); li.append(editor); input.focus(); input.select();
+      editor.addEventListener('submit', async (event) => { event.preventDefault(); const next = clean(input.value, MAX_TEXT); if (!next) return flash('메시지를 비워 둘 수 없어요.'); try { await transport.edit(messageId, next); flash('메시지를 수정했어요!'); } catch (error) { console.error(error); flash('수정하지 못했어요. 로그인과 데이터베이스 규칙을 확인해 주세요.'); } });
+    });
+    const remove = document.createElement('button'); remove.type='button'; remove.className='msg-action'; remove.textContent='삭제';
+    remove.addEventListener('click', async () => { if (!window.confirm('이 메시지를 삭제할까요?')) return; try { await transport.remove(messageId); flash('메시지를 삭제했어요.'); } catch (error) { console.error(error); flash('삭제하지 못했어요. 본인 메시지인지 확인해 주세요.'); } });
+    actions.append(edit,remove); li.append(actions);
+  }
   logEl.append(li);
 
   while (logEl.children.length > KEEP) logEl.firstElementChild.remove();
@@ -115,21 +132,37 @@ function render({ name, text, ts }) {
 /* ── 전송 방식 1: Firebase Realtime Database ── */
 async function createFirebaseTransport(fb) {
   const base = `https://www.gstatic.com/firebasejs/${FB_VERSION}/`;
-  const [app, db] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')]);
+  const [app, db, authSdk] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js'), import(base + 'firebase-auth.js')]);
   const existing = app.getApps().find((item) => item.name === '[DEFAULT]');
   const firebaseApp = existing || app.initializeApp(fb);
   const database = db.getDatabase(firebaseApp);
+  const auth = authSdk.getAuth(firebaseApp);
+  let currentUser = auth.currentUser;
+  authSdk.onAuthStateChanged(auth, (user) => { currentUser = user; if (typeof watchMessages === 'function') watchMessages(activePath, roomTitleEl.textContent); });
   let activePath = 'messages';
   let messageUnsubscribe = null;
+  let changeUnsubscribe = null;
+  let removeUnsubscribe = null;
   const rooms = db.ref(database, 'chatRooms');
 
   db.onValue(db.ref(database, '.info/connected'), (snap) => setStatus(snap.val() ? 'on' : 'wait', snap.val() ? '연결됨' : '연결 중…'));
   function watchMessages(path, displayTitle) {
     if (messageUnsubscribe) messageUnsubscribe();
+    if (changeUnsubscribe) changeUnsubscribe();
+    if (removeUnsubscribe) removeUnsubscribe();
     activePath = path;
     logEl.replaceChildren();
     const empty = document.createElement('li'); empty.className = 'chat-empty'; empty.textContent = '첫 메시지를 남겨 보세요.'; logEl.append(empty);
-    messageUnsubscribe = db.onChildAdded(db.query(db.ref(database, path), db.limitToLast(KEEP)), (snap) => render(snap.val()));
+    messageUnsubscribe = db.onChildAdded(db.query(db.ref(database, path), db.limitToLast(KEEP)), (snap) => render(snap.val(), snap.key));
+    changeUnsubscribe = db.onChildChanged(db.query(db.ref(database, path), db.limitToLast(KEEP)), (snap) => {
+      const old = Array.from(logEl.children).find((item) => item.dataset.messageId === snap.key);
+      if (old) old.remove();
+      render(snap.val(), snap.key);
+    });
+    removeUnsubscribe = db.onChildRemoved(db.query(db.ref(database, path), db.limitToLast(KEEP)), (snap) => {
+      const old = Array.from(logEl.children).find((item) => item.dataset.messageId === snap.key);
+      if (old) old.remove();
+    });
     roomTitleEl.textContent = path === 'messages' ? '자유 채팅방' : (displayTitle || '공개 채팅방');
   }
   watchMessages('messages');
@@ -150,7 +183,11 @@ async function createFirebaseTransport(fb) {
     try { const ref=db.push(rooms); await db.set(db.ref(database,`chatRooms/${ref.key}/meta`),{name,visibility:'public',createdAt:db.serverTimestamp()}); roomNameInput.value=''; watchMessages(`chatRooms/${ref.key}/messages`, name); renderRoomButtons(); flash('공개 채팅방을 만들었습니다.'); }
     catch(error) { console.error('[ASGARD chat room]',error); flash('방 생성에 실패했습니다. Firebase 규칙을 확인해 주세요.'); }
   });
-  return { send: ({ name, text }) => db.push(db.ref(database, activePath), { name, text, ts: db.serverTimestamp() }) };
+  return {
+    send: ({ name, text }) => db.push(db.ref(database, activePath), { name, text, uid: currentUser ? currentUser.uid : '', ts: db.serverTimestamp() }),
+    edit: (id, text) => db.update(db.ref(database, `${activePath}/${id}`), { text, editedAt: db.serverTimestamp() }),
+    remove: (id) => db.remove(db.ref(database, `${activePath}/${id}`))
+  };
 }
 
 /* ── 전송 방식 2: 이 기기 전용 (설정 전 임시 모드) ── */

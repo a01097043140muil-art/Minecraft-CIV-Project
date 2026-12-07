@@ -35,8 +35,8 @@
       <a href="#resources">JVM 자료실</a>
       <a href="#trailer">트레일러</a>
       <a href="#map">세계 지도</a>
-      <a href="#plaza">외교 광장</a>
-      <a href="#community">친구·음성채팅</a>
+      <a href="#community">커뮤니티 광장</a>
+      <a href="#community">커뮤니티</a>
       <a href="#feedback">피드백 광장</a>
       <a href="#faq">FAQ·설치 점검</a>
       <a href="#team">운영진</a>
@@ -128,7 +128,7 @@
         <div class="notice-wall-card">
           <div class="notice-wall-top">
             <strong>공식 서버 공지</strong>
-            <span class="notice-live" id="noticeStatus" role="status" aria-live="polite">공지 연결을 확인하고 있어요.</span>
+            <span class="notice-live" id="noticeStatus" role="status" aria-live="polite">공지 소식을 가져오는 중이에요! 📣</span>
           </div>
           <div class="notice-list" id="noticeList" aria-live="polite">
             <p class="notice-empty">공지 데이터를 불러오는 중입니다.</p>
@@ -312,7 +312,14 @@
           <a class="btn btn-primary" href="https://jarfix.softonic.kr/" target="_blank" rel="noopener noreferrer">Jarfix 사이트 열기 ↗</a>
         </div>
       </div>
-    </section>
+    <div class="lithium-guide" role="note">
+          <span class="lithium-guide-icon" aria-hidden="true">🧩</span>
+          <div><strong>리튬(Lithium) 설정 파일 교체 안내</strong>
+            <p>운영진이 별도로 전달한 리튬 설정 파일이 있다면, 마인크래프트를 완전히 종료한 뒤 <code>.minecraft → config</code> 폴더에 넣어 기존 같은 이름의 파일을 교체해 주세요.</p>
+            <ol><li>먼저 기존 설정 파일을 다른 곳에 복사해 백업해요.</li><li>새 설정 파일을 <code>.minecraft/config</code> 안에 복사해요.</li><li>같은 이름의 파일이 있으면 <b>덮어쓰기</b>를 선택해요.</li><li>마인크래프트를 다시 실행하면 적용 완료!</li></ol>
+            <small>※ 이번 ASGARD ZIP에는 리튬 설정 파일 자체는 포함되어 있지 않아요. 운영진이 제공한 파일을 사용해 주세요. 파일 이름과 확장자가 다르면 임의로 바꾸지 말고 운영진에게 확인해 주세요.</small>
+          </div>
+        </div></section>
 
     <!-- 6. 세계 지도 -->
     <section class="section" id="map">
@@ -340,7 +347,19 @@
     </section>
 
     <!-- 5. 외교 광장 (자유 채팅) -->
-    <section class="section" id="plaza">
+    
+
+    <!-- 6. ASGARD 커뮤니티: 친구 시스템 + WebRTC 음성채팅 -->
+    <section class="section community-section" id="community">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="label">ASGARD SOCIAL NETWORK</span>
+          <h2><span aria-hidden="true">🤝</span> 아스가르드 커뮤니티</h2>
+          <p>잡담부터 친구 만들기, 음성 라운지까지! 아스가르드 사람들과 편하게 이야기해요.</p>
+        </div>
+        <div class="community-topbar"><div><span class="community-kicker">ASGARD COMMUNITY HUB</span><strong>문명은 대화에서 시작돼요 ✦</strong></div><a class="btn btn-sm community-back" href="#top">메인으로 돌아가기</a></div>
+        <div class="community-welcome"><span class="community-live-dot"></span> ASGARD 광장에 오신 걸 환영해요! 오늘도 즐겁게 이야기 나눠요 ☺</div>
+        <div class="community-plaza-slot"><section class="section" id="plaza">
       <div class="wrap">
         <div class="sec-head">
           <h2><span aria-hidden="true">📜</span> 외교 광장 및 연대기</h2>
@@ -354,15 +373,15 @@
           </div>
           <div class="chat-room-tools"><form id="createChatRoomForm"><input id="chatRoomName" type="text" maxlength="24" placeholder="새 공개 채팅방 이름" required><button class="btn btn-sm" type="submit">＋ 공개방 만들기</button></form><div id="chatRoomList" class="chat-room-list" aria-label="공개 채팅방 목록"></div></div>
           <ul class="chat-log" id="chatLog" aria-live="polite" aria-label="채팅 메시지">
-            <li class="chat-empty">첫 메시지를 남겨 보세요.</li>
+            <li class="chat-empty">첫 인사를 남겨 주세요! 💬</li>
           </ul>
           <form class="chat-form" id="chatForm" autocomplete="off">
             <label class="sr" for="chatName">닉네임</label>
             <input id="chatName" class="chat-name" type="text" maxlength="16" placeholder="닉네임" required>
             <label class="sr" for="chatText">메시지</label>
-            <input id="chatText" class="chat-text" type="text" maxlength="300" placeholder="메시지를 입력하세요" required>
+            <input id="chatText" class="chat-text" type="text" maxlength="300" placeholder="하고 싶은 이야기를 적어 주세요 ✨" required>
             <button class="btn btn-sm" id="chatEmojiToggle" type="button" aria-expanded="false" aria-label="픽셀 이모티콘 열기">▣ 이모티콘</button>
-            <button class="btn btn-primary" id="chatSend" type="submit">보내기</button>
+            <button class="btn btn-primary" id="chatSend" type="submit">보내기 ✨</button>
           </form>
           <div class="pixel-emoji-picker" id="chatEmojiPicker" hidden aria-label="마인크래프트풍 이모티콘">
             <button type="button" data-emoji=":sword:" title="검">⚔</button><button type="button" data-emoji=":shield:" title="방패">▣</button><button type="button" data-emoji=":pickaxe:" title="곡괭이">⛏</button><button type="button" data-emoji=":axe:" title="도끼">🪓</button><button type="button" data-emoji=":diamond:" title="다이아몬드">◆</button><button type="button" data-emoji=":brick:" title="벽돌">▦</button><button type="button" data-emoji=":fire:" title="불꽃">♨</button><button type="button" data-emoji=":potion:" title="물약">⚗</button><button type="button" data-emoji=":scroll:" title="두루마리">▤</button><button type="button" data-emoji=":castle:" title="성">♜</button><button type="button" data-emoji=":tree:" title="나무">♣</button><button type="button" data-emoji=":smile:" title="웃음">☺</button><button type="button" data-emoji=":laugh:" title="웃음">☻</button><button type="button" data-emoji=":heart:" title="하트">♥</button><button type="button" data-emoji=":gold:" title="금">✦</button><button type="button" data-emoji=":emerald:" title="에메랄드">◆</button><button type="button" data-emoji=":redstone:" title="레드스톤">●</button><button type="button" data-emoji=":torch:" title="횃불">♨</button><button type="button" data-emoji=":cake:" title="케이크">▰</button><button type="button" data-emoji=":book:" title="책">▤</button><button type="button" data-emoji=":crown:" title="왕관">♛</button><button type="button" data-emoji=":villager:" title="주민">☻</button><button type="button" data-emoji=":creeper:" title="크리퍼">☻</button><button type="button" data-emoji=":wolf:" title="늑대">🐺</button>
@@ -370,16 +389,8 @@
         </div>
         <p class="fine" id="chatNote"></p>
       </div>
-    </section>
+    </section></div>
 
-    <!-- 6. ASGARD 커뮤니티: 친구 시스템 + WebRTC 음성채팅 -->
-    <section class="section community-section" id="community">
-      <div class="wrap">
-        <div class="sec-head">
-          <span class="label">ASGARD SOCIAL NETWORK</span>
-          <h2><span aria-hidden="true">🤝</span> 친구 및 음성채팅</h2>
-          <p>ASGARD 사용자와 친구를 맺고, 음성채팅 방에서 실시간으로 소통하세요.</p>
-        </div>
 
         <div class="social-auth-card" id="socialAuthPanel">
           <div class="social-auth-heading">
@@ -391,8 +402,8 @@
             <label>이메일<input id="socialEmail" type="email" maxlength="120" autocomplete="username" placeholder="이메일 주소"></label>
             <label>비밀번호<input id="socialPassword" type="password" minlength="8" autocomplete="current-password" placeholder="8자 이상"></label>
             <div class="social-auth-actions">
-              <button class="btn" id="socialLoginBtn" type="button">로그인</button>
-              <button class="btn btn-primary" id="socialSignupBtn" type="button">회원가입</button>
+              <button class="btn" id="socialLoginBtn" type="button">로그인하기</button>
+              <button class="btn btn-primary" id="socialSignupBtn" type="button">가입하기 🎉</button>
             </div>
           </div>
           <p class="social-security-note">이메일은 Firebase Authentication에만 저장되며, 다른 사용자에게 공개되지 않습니다. 닉네임만 친구 검색에 사용돼요.</p>
@@ -587,17 +598,24 @@
         </div>
         <div class="manifesto-rule"></div>
         <p class="manifesto-small">비영리로 시작된 “문명” 프로젝트로서, 오직 열망과 집념을 가지고 운영되는 서버입니다.</p>
+        <div class="community-principles">
+          <strong>🌿 ASGARD 서버 약속</strong>
+          <p>아스가르드는 <b>야생 생존 기반의 건축</b>을 지향해요! 그래서 건축 편의 모드처럼 건축 과정을 크게 바꾸는 모드는 적용하지 않아요.</p>
+          <p>서버 안에서는 각자의 방식과 플레이를 자유롭게 존중해요. 다만 외부 DDoS 공격, 그리핑(타인의 건축물 파괴), 치트 사용은 블랙리스트 대상이 될 수 있어요.</p>
+          <small>자유롭게 만들고, 함께 지키고, 오래도록 멋진 문명을 쌓아가요! ✨</small>
+        </div>
         <p class="manifesto-final">상상력과 무한한 가능성을 품은 세계,<br><strong>ASGARD CIV Project place 3.</strong></p>
       </div>
     </section>
     <section class="formal-steve-section" aria-label="정장을 입은 아스가르드 안내자">
       <div class="formal-steve" aria-hidden="true">
-        <svg viewBox="0 0 96 150" shape-rendering="crispEdges">
-          <rect x="24" y="4" width="48" height="42" fill="#b9784d"/><rect x="24" y="0" width="48" height="9" fill="#6d4934"/><rect x="18" y="10" width="8" height="27" fill="#6d4934"/><rect x="70" y="10" width="8" height="27" fill="#6d4934"/>
-          <rect x="33" y="19" width="8" height="8" fill="#fff"/><rect x="55" y="19" width="8" height="8" fill="#fff"/><rect x="36" y="21" width="4" height="5" fill="#3b8bd9"/><rect x="56" y="21" width="4" height="5" fill="#3b8bd9"/><rect x="42" y="34" width="12" height="4" fill="#59392d"/>
-          <rect x="21" y="48" width="54" height="48" fill="#18253b"/><path d="M21 48h54L63 96H33z" fill="#243c5e"/><path d="M42 48h12l-4 17h-4z" fill="#f4f0e8"/><path d="M46 65h5l-2 17-3-4z" fill="#b93648"/><rect x="44" y="82" width="8" height="5" fill="#d7b16b"/>
-          <rect x="7" y="51" width="14" height="42" fill="#b9784d"/><rect x="75" y="51" width="14" height="42" fill="#b9784d"/><rect x="7" y="91" width="14" height="8" fill="#172238"/><rect x="75" y="91" width="14" height="8" fill="#172238"/>
-          <rect x="28" y="96" width="18" height="42" fill="#263d5b"/><rect x="50" y="96" width="18" height="42" fill="#263d5b"/><rect x="26" y="137" width="22" height="10" fill="#171b25"/><rect x="48" y="137" width="22" height="10" fill="#171b25"/>
+        <svg viewBox="0 0 96 150" shape-rendering="crispEdges" role="img" aria-label="파란 정장을 입고 손을 흔드는 스티브">
+          <rect x="25" y="5" width="46" height="42" fill="#bd815d"/><rect x="25" y="5" width="46" height="9" fill="#68442f"/><rect x="18" y="13" width="7" height="28" fill="#68442f"/><rect x="71" y="13" width="7" height="28" fill="#68442f"/>
+          <rect x="33" y="22" width="9" height="8" fill="#fff"/><rect x="54" y="22" width="9" height="8" fill="#fff"/><rect x="36" y="24" width="5" height="6" fill="#347dc2"/><rect x="55" y="24" width="5" height="6" fill="#347dc2"/><rect x="42" y="37" width="13" height="3" fill="#68402f"/>
+          <rect x="22" y="50" width="52" height="48" fill="#1b2d4b"/><path d="M22 50h52L64 98H32z" fill="#294a73"/><path d="M40 50h16l-5 19h-6z" fill="#f2f1e9"/><path d="M45 68h7l-3 20-4-5z" fill="#c34d5d"/><rect x="45" y="88" width="8" height="5" fill="#e2c27b"/>
+          <rect x="8" y="53" width="14" height="41" fill="#bd815d"/><rect x="74" y="53" width="14" height="41" fill="#bd815d"/><rect x="5" y="44" width="13" height="10" fill="#bd815d"/><rect x="2" y="36" width="10" height="10" fill="#bd815d"/><rect x="10" y="31" width="9" height="9" fill="#bd815d"/>
+          <rect x="8" y="91" width="14" height="8" fill="#172238"/><rect x="74" y="91" width="14" height="8" fill="#172238"/><rect x="29" y="98" width="16" height="39" fill="#314c72"/><rect x="51" y="98" width="16" height="39" fill="#314c72"/><rect x="26" y="136" width="21" height="10" fill="#202735"/><rect x="49" y="136" width="21" height="10" fill="#202735"/>
+          <rect x="31" y="51" width="7" height="8" fill="#d7e8fb"/><rect x="58" y="51" width="7" height="8" fill="#d7e8fb"/>
         </svg>
         <span>ASGARD 안내자</span>
       </div>
@@ -614,7 +632,14 @@
   </footer>
 
   <div class="steve-pop" id="stevePop" aria-hidden="true">
-    <div class="steve-pop-art"><svg viewBox="0 0 64 88" shape-rendering="crispEdges"><rect x="14" y="2" width="36" height="34" fill="#bd8055"/><rect x="14" y="0" width="36" height="8" fill="#6d4934"/><rect x="9" y="8" width="6" height="23" fill="#6d4934"/><rect x="49" y="8" width="6" height="23" fill="#6d4934"/><rect x="20" y="16" width="7" height="7" fill="#fff"/><rect x="37" y="16" width="7" height="7" fill="#fff"/><rect x="22" y="18" width="4" height="5" fill="#3885ce"/><rect x="38" y="18" width="4" height="5" fill="#3885ce"/><rect x="27" y="29" width="12" height="3" fill="#58382c"/><rect x="13" y="38" width="38" height="30" fill="#2876b9"/><rect x="3" y="39" width="10" height="28" fill="#bd8055"/><rect x="51" y="39" width="10" height="28" fill="#bd8055"/><rect x="16" y="68" width="14" height="18" fill="#405c9b"/><rect x="34" y="68" width="14" height="18" fill="#405c9b"/><rect x="14" y="83" width="17" height="5" fill="#252a35"/><rect x="33" y="83" width="17" height="5" fill="#252a35"/></svg></div>
+    <div class="steve-pop-art"><svg viewBox="0 0 80 104" shape-rendering="crispEdges" role="img" aria-label="손을 흔드는 귀여운 스티브">
+<rect x="22" y="4" width="36" height="34" fill="#bd815d"/><rect x="22" y="4" width="36" height="7" fill="#70482f"/><rect x="16" y="10" width="6" height="24" fill="#70482f"/><rect x="58" y="10" width="6" height="24" fill="#70482f"/>
+<rect x="28" y="17" width="8" height="8" fill="#fff"/><rect x="44" y="17" width="8" height="8" fill="#fff"/><rect x="31" y="19" width="4" height="6" fill="#397fc4"/><rect x="45" y="19" width="4" height="6" fill="#397fc4"/><rect x="36" y="29" width="8" height="3" fill="#68402f"/>
+<rect x="20" y="40" width="40" height="32" fill="#2879b9"/><rect x="8" y="42" width="12" height="27" fill="#bd815d"/><rect x="60" y="42" width="12" height="27" fill="#bd815d"/>
+<rect x="4" y="34" width="12" height="9" fill="#bd815d"/><rect x="2" y="27" width="9" height="9" fill="#bd815d"/><rect x="9" y="23" width="8" height="8" fill="#bd815d"/>
+<rect x="25" y="72" width="13" height="22" fill="#405b91"/><rect x="42" y="72" width="13" height="22" fill="#405b91"/><rect x="22" y="92" width="17" height="7" fill="#252c3b"/><rect x="41" y="92" width="17" height="7" fill="#252c3b"/>
+<rect x="28" y="42" width="7" height="7" fill="#d8ecff"/><rect x="45" y="42" width="7" height="7" fill="#d8ecff"/><path d="M35 48h10v4H35z" fill="#d8ecff"/>
+</svg></div>
     <span>안녕하세요! 👋</span>
   </div>
 
@@ -632,7 +657,7 @@
         <form id="adminLoginForm" class="admin-form">
           <label>관리자 이메일<input id="adminEmail" type="email" autocomplete="username" placeholder="관리자 계정 이메일" required></label>
           <label>비밀번호<input id="adminPassword" type="password" autocomplete="current-password" placeholder="관리자 비밀번호" required></label>
-          <button class="btn btn-primary" type="submit">관리자 로그인</button>
+          <button class="btn btn-primary" type="submit">관리자 로그인하기</button>
         </form>
         <p class="admin-security-note">관리자 계정은 Firebase Authentication에서 먼저 만들어야 합니다. 연결 방법은 압축 파일의 README에 정리되어 있어요.</p>
       </div>

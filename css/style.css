@@ -977,3 +977,77 @@ html { scroll-padding-top: 82px; }
 .site-gated { overflow:hidden; }
 @media(max-width:700px) { .server-status-card { align-items:stretch; flex-direction:column; padding:20px; } .server-status-data { min-width:0; } .admin-access-grid { grid-template-columns:1fr; } .feedback-bottom { align-items:stretch; flex-direction:column; } .formal-steve-section { gap:12px; } .formal-steve-section > p { font-size:.8rem; } .steve-pop { bottom:14%; } }
 @media(prefers-reduced-motion:reduce) { .formal-steve,.steve-pop-art svg { animation:none !important; } .steve-pop { transition:none; } }
+
+
+/* ───────── ASGARD COMMUNITY HUB · immersive community-first layout ───────── */
+.community-section:target {
+  position: fixed; inset: 0; z-index: 100;
+  display: block; width: 100%; height: 100%; height: 100dvh;
+  overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; padding: clamp(18px, 3vw, 42px) 0 64px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(43,105,205,.18), transparent 42%),
+    radial-gradient(ellipse at 92% 18%, rgba(77,130,232,.10), transparent 34%),
+    #080d19;
+  animation: communityEnter .42s cubic-bezier(.2,.75,.25,1) both;
+}
+.community-section:target .wrap { width: min(1180px, calc(100% - 32px)); }
+@keyframes communityEnter { from { opacity: 0; transform: translateY(14px) scale(.992); } to { opacity: 1; transform: none; } }
+.community-section:target .sec-head { margin-bottom: 20px; }
+.community-section:target .sec-head h2 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -.045em; }
+.community-topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:16px 0 20px; border-bottom:1px solid rgba(130,165,225,.17); }
+.community-topbar > div { display:grid; gap:4px; }
+.community-topbar strong { font-size:clamp(1rem,2vw,1.35rem); color:#eaf1ff; }
+.community-kicker { color:#83b6ff; font-size:.68rem; letter-spacing:.2em; font-weight:800; }
+.community-back { white-space:nowrap; text-decoration:none; }
+.community-welcome { display:flex; align-items:center; gap:10px; margin:18px 0 28px; padding:13px 16px; border:1px solid rgba(108,160,245,.2); border-radius:13px; color:#c9d9f6; background:rgba(28,53,93,.28); }
+.community-live-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:#65dfa4; box-shadow:0 0 12px #65dfa4; }
+.community-plaza-slot { margin:0 0 36px; padding:clamp(14px,2vw,24px); border:1px solid rgba(115,155,220,.2); border-radius:20px; background:linear-gradient(145deg,rgba(20,32,55,.82),rgba(10,17,31,.86)); box-shadow:0 22px 65px rgba(0,0,0,.22); }
+.community-plaza-slot #plaza { padding:0; margin:0; }
+.community-plaza-slot #plaza .wrap { width:100%; }
+.community-plaza-slot #plaza .sec-head { margin-bottom:18px; }
+.community-section:target .social-auth-card,
+.community-section:target .social-card { border-color:rgba(126,165,230,.22); box-shadow:0 16px 45px rgba(0,0,0,.2); }
+.community-section:target .social-columns { gap:18px; }
+.community-section:target .social-card { background:linear-gradient(150deg,rgba(20,31,51,.92),rgba(12,19,32,.95)); }
+.community-section:target .social-card h3 { letter-spacing:-.025em; }
+.community-section:target .social-list { max-height:260px; overflow:auto; }
+.community-section:target .chat { border-radius:14px; }
+.community-section:target .chat-log { min-height:280px; max-height:48vh; }
+.community-section:target .chat-form { position:sticky; bottom:0; }
+.community-section:target .social-status { border-radius:12px; }
+.community-section:target .social-auth-form input,
+.community-section:target .social-search-form input,
+.community-section:target .chat-form input { min-height:44px; }
+.community-section:target .community-plaza-slot .sec-head h2 { font-size:clamp(1.45rem,3vw,2rem); }
+.msg { position:relative; }
+.msg-actions { display:flex; gap:6px; margin:5px 0 0; opacity:.72; }
+.msg-action { border:1px solid rgba(145,170,215,.22); background:rgba(40,58,88,.45); color:#bcd0f1; border-radius:7px; padding:3px 8px; font-size:.72rem; cursor:pointer; }
+.msg-action:hover,.msg-action:focus-visible { opacity:1; border-color:#76a9f7; color:#fff; }
+.msg-edit-input { width:min(100%,560px); padding:9px 11px; color:#eaf1ff; background:#0b1425; border:1px solid rgba(116,163,245,.55); border-radius:9px; }
+.msg-edited { margin-left:6px; color:#8194b5; font-size:.68rem; }
+@media (max-width:680px) {
+  .community-topbar { align-items:flex-start; }
+  .community-topbar strong { max-width:210px; }
+  .community-welcome { font-size:.88rem; align-items:flex-start; }
+  .community-plaza-slot { padding:10px; border-radius:14px; }
+  .community-section:target .chat-log { min-height:220px; max-height:42vh; }
+  .community-section:target .chat-form { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .community-section:target { animation:none; }
+}
+
+.lithium-guide { display:grid; grid-template-columns:auto 1fr; gap:14px; margin:26px 0 0; padding:20px 22px; border:1px solid rgba(112,158,231,.25); border-radius:15px; background:linear-gradient(135deg,rgba(23,43,75,.62),rgba(11,20,37,.82)); }
+.lithium-guide-icon { font-size:1.6rem; }
+.lithium-guide strong { display:block; color:#e4edff; font-size:1rem; margin-bottom:7px; }
+.lithium-guide p,.lithium-guide li { color:#aebed9; font-size:.9rem; line-height:1.75; }
+.lithium-guide ol { margin:9px 0 10px 1.25rem; }
+.lithium-guide code { color:#c7dcff; background:rgba(90,130,195,.18); padding:2px 5px; border-radius:5px; }
+.lithium-guide small { display:block; color:#e4c98b; line-height:1.65; }
+@media(max-width:600px){.lithium-guide{padding:15px;gap:10px;}}
+
+.community-principles { margin:26px auto 0; max-width:760px; padding:20px 22px; text-align:left; border:1px solid rgba(112,158,231,.22); border-radius:15px; background:rgba(15,27,47,.62); }
+.community-principles strong { display:block; margin-bottom:10px; color:#dce9ff; }
+.community-principles p { margin:7px 0; color:#afc0dc; line-height:1.8; }
+.community-principles small { display:block; margin-top:12px; color:#8fbaff; }
