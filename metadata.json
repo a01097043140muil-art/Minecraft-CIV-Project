@@ -1,0 +1,6 @@
+{
+  "name": "ASGARD | Minecraft CIV Project",
+  "description": "국가를 세우고 외교하며 역사를 만들어가는 마인크래프트 문명 서버 ASGARD 공식 커뮤니티 허브",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+    background-color: #070b12;
+    color: #e2e8f0;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #070b12;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+  }
+}
+
+/* Scroll slide-in typography & reveal */
+.reveal-slide {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-slide.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Opening monochrome ASGARD intro */
+@keyframes asgardWordmarkReveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.45em;
+    transform: translateY(10px) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+    letter-spacing: 0.24em;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    letter-spacing: 0.28em;
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+@keyframes asgardRuleSweep {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  30% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  80% {
+    opacity: 0.9;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes chatRefreshSweep {
+  0% {
+    opacity: 0.35;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.asgard-opening-word {
+  animation: asgardWordmarkReveal 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.asgard-opening-rule {
+  animation: asgardRuleSweep 2.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chat-refresh-sweep {
+  animation: chatRefreshSweep 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-slide {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070b12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}

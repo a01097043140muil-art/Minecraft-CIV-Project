@@ -1,0 +1,360 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public ASGARD community profile without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "normalizedName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "nation": { "type": "string", "maxLength": 32 },
+        "roleTag": { "type": "string", "maxLength": 20 },
+        "bio": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "normalizedName", "nation", "roleTag", "bio", "title", "createdAt", "updatedAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public site links and configuration managed by admins",
+      "type": "object",
+      "properties": {
+        "serverAddress": { "type": "string", "maxLength": 120 },
+        "discordUrl": { "type": "string", "maxLength": 500 },
+        "mapUrl": { "type": "string", "maxLength": 500 },
+        "modpackUrl": { "type": "string", "maxLength": 500 },
+        "trailerUrl": { "type": "string", "maxLength": 500 },
+        "javaUrl": { "type": "string", "maxLength": 500 },
+        "neoforgeUrl": { "type": "string", "maxLength": 500 },
+        "jarfixUrl": { "type": "string", "maxLength": 500 },
+        "accessMode": { "type": "string", "enum": ["public", "private"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serverAddress", "discordUrl", "mapUrl", "modpackUrl", "trailerUrl", "javaUrl", "neoforgeUrl", "jarfixUrl", "accessMode", "updatedAt"]
+    },
+    "AdminPasskey": {
+      "title": "AdminPasskey",
+      "description": "SHA-256 passkey hash for unlocking the admin room",
+      "type": "object",
+      "properties": {
+        "passkeyHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["passkeyHash", "updatedAt"]
+    },
+    "CustomEmote": {
+      "title": "CustomEmote",
+      "description": "Admin-created pixel chat emoticon",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "imageDataUrl": { "type": "string", "minLength": 10, "maxLength": 24000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["token", "label", "imageDataUrl", "createdBy", "createdAt"]
+    },
+    "PresenceSession": {
+      "title": "PresenceSession",
+      "description": "Lightweight non-PII visitor presence heartbeat",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "isMember": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "isMember", "lastSeen"]
+    },
+    "SurveyResponse": {
+      "title": "SurveyResponse",
+      "description": "First-visit welcome survey submission",
+      "type": "object",
+      "properties": {
+        "experience": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "interest": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["experience", "interest", "role", "note", "createdAt"]
+    },
+    "Nation": {
+      "title": "Nation",
+      "description": "Registered civilization nation in ASGARD",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "stance": { "type": "string", "enum": ["우호", "중립", "모집중", "전시"] },
+        "leader": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "motto": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "coordinates": { "type": "string", "maxLength": 40 },
+        "memberCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "stance", "leader", "motto", "description", "coordinates", "memberCount", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official ASGARD server announcement",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "content": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "author", "pinned", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Diplomatic plaza and chronicle post",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "authorNation": { "type": "string", "maxLength": 32 },
+        "authorTitle": { "type": "string", "maxLength": 16 },
+        "category": { "type": "string", "enum": ["외교 선언", "국가 홍보", "전쟁·조약", "자유 게시판", "건축·스크린샷", "질문·도움"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "content": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "likeCount": { "type": "number" },
+        "commentCount": { "type": "number" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorNation", "authorTitle", "category", "title", "content", "likeCount", "commentCount", "pinned", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Like record on a community post",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a community post",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "content", "createdAt"]
+    },
+    "ChatRoom": {
+      "title": "ChatRoom",
+      "description": "Public diplomatic chat room",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "topic": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "topic", "createdBy", "createdByName", "visibility", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a chat room",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "name", "text", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two ASGARD members",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "toUid", "toName", "status", "createdAt", "updatedAt"]
+    },
+    "FriendRecord": {
+      "title": "FriendRecord",
+      "description": "Established friendship entry under user subcollection",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "since": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendUid", "displayName", "since"]
+    },
+    "VoiceRoom": {
+      "title": "VoiceRoom",
+      "description": "WebRTC voice lounge room",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "accessCodeHash": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdBy", "createdByName", "visibility", "accessCodeHash", "createdAt"]
+    },
+    "VoiceMember": {
+      "title": "VoiceMember",
+      "description": "Participant currently in a voice room",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "muted": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "muted", "joinedAt"]
+    },
+    "VoiceSignal": {
+      "title": "VoiceSignal",
+      "description": "WebRTC signaling envelope",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["offer", "answer", "ice"] },
+        "payload": { "type": "string", "minLength": 2, "maxLength": 8000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "roomId", "type", "payload", "createdAt"]
+    },
+    "BugReport": {
+      "title": "BugReport",
+      "description": "User-submitted bug report",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "nickname": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "category", "description", "status", "createdAt", "updatedAt"]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "Community feedback submission",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "text": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "category", "name", "text", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public ASGARD player profiles (no PII)"
+    },
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public server links and site configuration"
+    },
+    "/adminSettings/{docId}": {
+      "schema": { "$ref": "#/entities/AdminPasskey" },
+      "description": "Admin room passkey hash"
+    },
+    "/customEmotes/{emoteId}": {
+      "schema": { "$ref": "#/entities/CustomEmote" },
+      "description": "Custom chat and post pixel emoticons"
+    },
+    "/presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/PresenceSession" },
+      "description": "Real-time active site visitor presence"
+    },
+    "/surveyResponses/{responseId}": {
+      "schema": { "$ref": "#/entities/SurveyResponse" },
+      "description": "Welcome survey responses"
+    },
+    "/nations/{nationId}": {
+      "schema": { "$ref": "#/entities/Nation" },
+      "description": "Registered ASGARD nations"
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Official ASGARD server announcements"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Community plaza posts and chronicles"
+    },
+    "/posts/{postId}/likes/{uid}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Per-user post likes"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Threaded comments on community posts"
+    },
+    "/chatRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ChatRoom" },
+      "description": "Public diplomatic chat rooms"
+    },
+    "/chatRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages in a chat room"
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests with deterministic {fromUid}__{toUid} IDs"
+    },
+    "/users/{uid}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendRecord" },
+      "description": "Established friends subcollection"
+    },
+    "/voiceRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/VoiceRoom" },
+      "description": "WebRTC voice rooms"
+    },
+    "/voiceRooms/{roomId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/VoiceMember" },
+      "description": "Active members in a voice room"
+    },
+    "/voiceSignals/{signalId}": {
+      "schema": { "$ref": "#/entities/VoiceSignal" },
+      "description": "WebRTC signaling messages"
+    },
+    "/bugReports/{reportId}": {
+      "schema": { "$ref": "#/entities/BugReport" },
+      "description": "User bug reports"
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackItem" },
+      "description": "Community feedback submissions"
+    }
+  }
+}
